@@ -1,0 +1,1375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DOP RD Assistant — Admin Control Panel</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --mute: #64748b;
+      --hair: #e2e8f0;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --teal: #0f766e;
+      --danger: #dc2626;
+      --warn: #d97706;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --bad-bg: #fee2e2;
+      --bad-ink: #991b1b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: clip;
+    }
+    .hidden { display: none !important; }
+
+    /* Login Screen */
+    .login-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.35);
+    }
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      margin-bottom: 12px;
+    }
+    .login-card h1 { font-size: 20px; margin-bottom: 4px; }
+    .login-card p { font-size: 13px; color: var(--mute); margin-bottom: 18px; }
+
+    /* Top Bar & Tabs */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #0f172a;
+      color: #fff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-logo {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: var(--primary); display: grid; place-items: center;
+      font-weight: 800; font-size: 13px;
+    }
+    .topbar-title { font-size: 15px; font-weight: 700; }
+    .topbar-sub { font-size: 11px; color: #94a3b8; }
+    .tab-bar {
+      position: sticky;
+      top: 56px;
+      z-index: 45;
+      background: #fff;
+      border-bottom: 1px solid var(--hair);
+      display: flex;
+      gap: 6px;
+      padding: 8px 12px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+    .tab-btn {
+      border: 1px solid var(--hair);
+      background: #f8fafc;
+      color: var(--ink2);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .tab-badge {
+      display: inline-block;
+      margin-left: 5px;
+      background: var(--danger);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 14px 40px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .section-head h2 { font-size: 18px; }
+    .subtitle { font-size: 12.5px; color: var(--mute); }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .kpi-label { font-size: 11.5px; color: var(--mute); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px; }
+    .kpi-val { font-size: 24px; font-weight: 800; margin-top: 4px; color: var(--ink); font-family: ui-monospace, monospace; }
+    .kpi-val.teal { color: var(--teal); }
+    .kpi-val.warn { color: var(--warn); }
+    .kpi-val.bad { color: var(--danger); }
+
+    /* Cards & Controls */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--ink);
+      font-family: inherit;
+    }
+    textarea { font-family: ui-monospace, monospace; font-size: 12px; }
+    .field-label { display: block; font-size: 12px; font-weight: 700; color: var(--ink2); margin-bottom: 4px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-hover); }
+    .btn.teal { background: var(--teal); border-color: var(--teal); color: #fff; }
+    .btn.danger { background: #fff; border-color: #fca5a5; color: var(--danger); }
+    .btn.danger-solid { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.small { padding: 5px 9px; font-size: 11.5px; border-radius: 7px; }
+    .btn-row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+
+    /* Pills */
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .pill-ok { background: var(--ok-bg); color: var(--ok-ink); }
+    .pill-warn { background: var(--warn-bg); color: var(--warn-ink); }
+    .pill-bad { background: var(--bad-bg); color: var(--bad-ink); }
+    .pill-blue { background: #dbeafe; color: #1e40af; }
+    .pill-slate { background: #e2e8f0; color: #334155; }
+
+    /* Entity Cards */
+    .entity-card {
+      background: #fff;
+      border: 1px solid var(--hair);
+      border-radius: 12px;
+      padding: 13px 14px;
+      margin-bottom: 10px;
+    }
+    .entity-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .key-chip {
+      font-family: ui-monospace, monospace;
+      font-weight: 800;
+      font-size: 13.5px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 3px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .meta-line { font-size: 12px; color: var(--mute); margin-top: 3px; line-height: 1.45; }
+    .lot-mini-list {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--hair);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .lot-mini-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      background: #f8fafc;
+      padding: 6px 9px;
+      border-radius: 7px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 300;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+      max-width: 92vw;
+    }
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--mute);
+      font-size: 13px;
+      background: #fff;
+      border: 1px dashed #cbd5e1;
+      border-radius: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ADMIN LOGIN SCREEN -->
+  <div id="loginScreen" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-badge">RD</div>
+      <h1>DOP RD Admin Panel</h1>
+      <p>Sign in with your Firebase Admin email &amp; password. Protected by Firestore Admin UID rules.</p>
+      <form id="loginForm">
+        <div style="margin-bottom:12px;">
+          <label class="field-label" for="loginEmail">Admin Email</label>
+          <input type="email" id="loginEmail" required placeholder="admin@example.com" autocomplete="username">
+        </div>
+        <div style="margin-bottom:16px;">
+          <label class="field-label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <div id="loginErr" class="pill pill-bad hidden" style="display:block;margin-bottom:12px;padding:8px 10px;border-radius:8px;"></div>
+        <button type="submit" id="loginBtn" class="btn primary" style="width:100%;padding:11px;">Sign In to Control Panel</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN APP -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-logo">RD</div>
+        <div>
+          <div class="topbar-title">DOP RD Control Plane</div>
+          <div id="adminEmailLabel" class="topbar-sub">dop-rd-assistant</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <button id="refreshAllBtn" class="btn small" style="background:#1e293b;color:#fff;border-color:#334155;">↻ Refresh</button>
+        <button id="logoutBtn" class="btn small" style="background:#334155;color:#fff;border-color:#475569;">Logout</button>
+      </div>
+    </header>
+
+    <nav class="tab-bar" id="tabBar">
+      <button class="tab-btn active" data-tab="overview">Overview</button>
+      <button class="tab-btn" data-tab="licenses">Licenses</button>
+      <button class="tab-btn" data-tab="usage">Daily Usage</button>
+      <button class="tab-btn" data-tab="diagnostics">Diagnostics <span id="diagBadge" class="tab-badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="payments">UPI Approvals <span id="payBadge" class="tab-badge hidden">0</span></button>
+      <button class="tab-btn" data-tab="selectors">Selectors &amp; Broadcast</button>
+    </nav>
+
+    <main class="container">
+
+      <!-- TAB 1: OVERVIEW -->
+      <section id="tab-overview" class="tab-pane">
+        <div class="section-head">
+          <div>
+            <h2>Control Plane Overview</h2>
+            <div class="subtitle">Zero customer PII stored · Live license, usage &amp; diagnostic telemetry</div>
+          </div>
+          <div class="btn-row">
+            <button id="quickNewLicBtn" class="btn primary small">+ Issue License</button>
+            <button id="quickSeedSelBtn" class="btn teal small">Push / Seed Selectors</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">Active Licenses</div>
+            <div id="kpiActive" class="kpi-val teal">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Expiring (≤ 7d)</div>
+            <div id="kpiExpiring" class="kpi-val warn">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Today's Lots</div>
+            <div id="kpiTodayLots" class="kpi-val">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Today's Volume</div>
+            <div id="kpiTodayAmt" class="kpi-val teal">₹0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Open Alerts</div>
+            <div id="kpiOpenDiag" class="kpi-val bad">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Pending UPI</div>
+            <div id="kpiPendingUpi" class="kpi-val warn">0</div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 style="font-size:15px;margin-bottom:8px;">System Health &amp; Quick Status</h3>
+          <div id="overviewStatusBox" class="meta-line">Loading Firestore status...</div>
+        </div>
+      </section>
+
+      <!-- TAB 2: LICENSES -->
+      <section id="tab-licenses" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Agent Licenses &amp; ID Policy</h2>
+            <div class="subtitle">Control Single-ID vs Multi-ID, device slots, and expiry dates</div>
+          </div>
+          <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
+        </div>
+        <div class="filter-row">
+          <input type="text" id="licSearch" placeholder="Search by Agent Label, License Key, or Notes..." style="flex:2;min-width:200px;">
+          <select id="licStatusFilter" style="flex:1;min-width:140px;">
+            <option value="ALL">All Statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="TRIAL">Trial</option>
+            <option value="EXPIRING">Expiring ≤ 7d</option>
+            <option value="EXPIRED">Expired</option>
+            <option value="SUSPENDED">Suspended</option>
+          </select>
+        </div>
+        <div id="licensesList"></div>
+      </section>
+
+      <!-- TAB 3: DAILY USAGE -->
+      <section id="tab-usage" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Daily Lot Usage &amp; Volume</h2>
+            <div class="subtitle">Synced automatically when agents complete a paid lot (zero customer PII)</div>
+          </div>
+          <div class="btn-row">
+            <input type="date" id="usageDateFilter" style="width:auto;">
+            <button id="usageTodayBtn" class="btn small">Today</button>
+            <button id="usageAllBtn" class="btn small">All Recent</button>
+          </div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-label">Active Agents</div><div id="uKpiAgents" class="kpi-val">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Paid Lots</div><div id="uKpiLots" class="kpi-val">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total Accounts</div><div id="uKpiAcs" class="kpi-val">0</div></div>
+          <div class="kpi-card"><div class="kpi-label">Total ₹ Volume</div><div id="uKpiAmt" class="kpi-val teal">₹0</div></div>
+        </div>
+        <div id="usageList"></div>
+      </section>
+
+      <!-- TAB 4: DIAGNOSTICS -->
+      <section id="tab-diagnostics" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Diagnostics &amp; Mismatch Inbox</h2>
+            <div class="subtitle">Anonymized XLS mismatch &amp; portal selector-drift reports</div>
+          </div>
+          <div class="btn-row">
+            <select id="diagStatusFilter" style="width:auto;">
+              <option value="OPEN">Open Only</option>
+              <option value="ALL">All</option>
+              <option value="RESOLVED">Resolved</option>
+            </select>
+            <select id="diagTypeFilter" style="width:auto;">
+              <option value="ALL">All Types</option>
+              <option value="XLS_MISMATCH">XLS Mismatch</option>
+              <option value="SELECTOR_DRIFT">Selector Drift</option>
+            </select>
+          </div>
+        </div>
+        <div id="diagnosticsList"></div>
+      </section>
+
+      <!-- TAB 5: UPI APPROVALS -->
+      <section id="tab-payments" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Manual UPI Renewal Requests</h2>
+            <div class="subtitle">Verify UTR in your UPI app, then tap Approve &amp; Extend (0% MDR)</div>
+          </div>
+        </div>
+        <div id="paymentsList"></div>
+      </section>
+
+      <!-- TAB 6: REMOTE SELECTORS & BROADCAST -->
+      <section id="tab-selectors" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Remote Selectors &amp; Broadcast</h2>
+            <div class="subtitle">Push portal fixes or announcements live to all Android &amp; Edge apps</div>
+          </div>
+          <div class="btn-row">
+            <button id="seedDefaultSelectorsBtn" class="btn small">Load Built-in v1.2.4 Selectors</button>
+            <button id="saveSelectorsBtn" class="btn primary small">Push Live to All Agents</button>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label class="field-label" for="cfgVersion">Config Version</label>
+              <input type="text" id="cfgVersion" placeholder="e.g. 3.1.0">
+            </div>
+            <div>
+              <label class="field-label" for="cfgMinApp">Min Supported App Version</label>
+              <input type="text" id="cfgMinApp" placeholder="e.g. 2.0.0">
+            </div>
+            <div>
+              <label class="field-label" for="cfgApkUrl">Latest Signed APK URL (Optional)</label>
+              <input type="url" id="cfgApkUrl" placeholder="https://...">
+            </div>
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="cfgBroadcast">Broadcast Banner Notice (Leave blank to hide)</label>
+            <input type="text" id="cfgBroadcast" placeholder="e.g. DOP portal maintenance today 2-3 PM">
+          </div>
+          <div>
+            <label class="field-label" for="cfgSelectorsJson">selectors.json Payload</label>
+            <textarea id="cfgSelectorsJson" rows="16" spellcheck="false"></textarea>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ISSUE / EDIT LICENSE MODAL -->
+  <div id="licModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="licModalTitle">Issue New License</h3>
+        <button id="closeLicModalBtn" class="btn small">×</button>
+      </div>
+      <form id="licForm">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="fLicKey">License Key</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="fLicKey" required style="font-family:ui-monospace,monospace;font-weight:700;text-transform:uppercase;">
+              <button type="button" id="regenKeyBtn" class="btn small">🎲</button>
+            </div>
+          </div>
+          <div>
+            <label class="field-label" for="fAgentLabel">Agent Name / Nickname</label>
+            <input type="text" id="fAgentLabel" required placeholder="e.g. Sharma Ji (Sitapur)">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="fPlan">Plan</label>
+            <select id="fPlan">
+              <option value="TRIAL_7D">7-Day Trial</option>
+              <option value="MONTHLY" selected>Monthly (30 days)</option>
+              <option value="QUARTERLY">Quarterly (90 days)</option>
+              <option value="ANNUAL">Annual (365 days)</option>
+              <option value="LIFETIME">Lifetime (10 yrs)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label" for="fStatus">Status</label>
+            <select id="fStatus">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="TRIAL">TRIAL</option>
+              <option value="SUSPENDED">SUSPENDED</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="fExpiresAt">Expiry Date</label>
+            <input type="date" id="fExpiresAt" required>
+          </div>
+          <div>
+            <label class="field-label" for="fIdPolicy">Agent ID Policy</label>
+            <select id="fIdPolicy">
+              <option value="SINGLE">Single-ID Only (Locked to 1 ID)</option>
+              <option value="MULTI">Multi-ID Allowed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="fMaxIds">Max Allowed Agent IDs</label>
+            <input type="number" id="fMaxIds" min="1" max="20" value="1">
+          </div>
+          <div>
+            <label class="field-label" for="fNotes">Private Admin Notes (Phone / UTR)</label>
+            <input type="text" id="fNotes" placeholder="Optional phone or payment ref">
+          </div>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
+          <button type="button" id="cancelLicBtn" class="btn">Cancel</button>
+          <button type="submit" class="btn primary">Save License</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, query, orderBy, limit
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDCP-_a7CMWm5CnbaDf7qHyBwS71S3cUH4",
+      authDomain: "dop-rd-assistant.firebaseapp.com",
+      projectId: "dop-rd-assistant",
+      storageBucket: "dop-rd-assistant.firebasestorage.app",
+      messagingSenderId: "970725854958",
+      appId: "1:970725854958:web:6ef8af6704fb667c312dff"
+    };
+
+    const BUILTIN_SELECTORS_SEED = {
+  "manifestVersion": "3.1.0",
+  "portal": "https://dopagent.indiapost.gov.in/",
+  "notes": [
+    "Updated from live Dec 2026 DOP Agent Portal HTML pages (13 screens including Session Expired & 2-step Signoff).",
+    "Supports both 10-digit and 12-digit RD account numbers and both dd-MM-yyyy and dd-MMM-yyyy date formats.",
+    "Finacle typo preserved intentionally: RD_DEFAUT_FEE_ARRAY (missing L).",
+    "paymentConfirmation is pre-wired; update reportTitle and referenceNumberSelector once the post-Pay HTML page is captured."
+  ],
+  "pageDetection": {
+    "formsGroupSelector": "input[name='FORMSGROUP_ID__']",
+    "reportTitleSelector": "input[name$='.REPORTTITLE']",
+    "screens": {
+      "LOGIN": "RMPlusAuthScreen",
+      "DASHBOARD": "RMDashboard",
+      "ACCOUNT_HOME": "AgentAccountHomePage",
+      "DEPOSIT_ACCOUNTS_ALL": "AgentRDAccountSummaryAll",
+      "SAVED_INSTALLMENTS": "AgentRDAccountSummary",
+      "INSTALLMENT_REPORT": "RDInstallmentReport",
+      "NO_MOBILE_ACCOUNTS": "RDAccountsNotLinkedToMobileNumber",
+      "LINK_ASLAAS": "AddUpdateAslaasNo",
+      "ASLAAS_REPORT": "AslaasNoReport",
+      "PERSONAL_PROFILE": "PersonalHomePage",
+      "LOGOUT_CONFIRM": "RMLogOutConfirmationScreen",
+      "LOGGED_OUT": "RMLoggedOutScreen"
+    }
+  },
+  "global": {
+    "sessionTimeoutSeconds": "input[name='sessionTimeout']",
+    "sessionExpiryLabel": "#sessionExpiryTime",
+    "preventSessionTimeoutBtn": "input[name='Action.Action.Action.PREVENT_SESSION_TIMEOUT__']",
+    "alertBanner": "#MessageDisplay_TABLE",
+    "alertSuccess": "#MessageDisplay_TABLE .greenbg[role='alert']",
+    "alertError": "#MessageDisplay_TABLE .redbg[role='alert']",
+    "printPreviewLink": "a#HREF_printPreview",
+    "logoutLink": "a#HREF_Logout, a[name='HREF_HREF_Logout']",
+    "topNav": {
+      "dashboard": "a[name='HREF_Dashboard']",
+      "changePassword": "a[name='HREF_Change Password']",
+      "accounts": "a[name='HREF_Accounts']"
+    },
+    "sidebar": {
+      "agentEnquireAndUpdate": "a[name='HREF_Agent Enquire & Update Screen']",
+      "nonMobileLinkedAccounts": "a[name='HREF_Download - RD Accounts Not Linked With Mobile Number']",
+      "reports": "a[name='HREF_Reports']",
+      "updateAslaas": "a[name='HREF_Update ASLAAS Number']",
+      "aslaasReport": "a[name='HREF_ASLAAS Number Report']"
+    }
+  },
+  "logout": {
+    "headerLink": "a#HREF_Logout, a[name='HREF_HREF_Logout']",
+    "confirmButton": "input#LOG_OUT, input[name='Action.LOG_OUT']",
+    "loggedOutReportTitle": "RMLoggedOutScreen",
+    "goToLoginLink": "a#LOAD, a[name='HREF_LOAD']"
+  },
+  "sessionExpired": {
+    "titleContains": "Session is Expired",
+    "bodyContains": "Your Session is Expired",
+    "agentPortalLink": "a[href='https://dopagent.indiapost.gov.in/']"
+  },
+  "paymentConfirmation": {
+    "alertSelector": "#MessageDisplay_TABLE .greenbg[role='alert']",
+    "referenceRegex": "Payment successful\\.\\s*Your payment reference number is\\s+([A-Z0-9\\-]+)"
+  },
+  "login": {
+    "agentIdInput": "input[name='AuthenticationFG.USER_PRINCIPAL']",
+    "passwordInput": "input[name='AuthenticationFG.ACCESS_CODE']",
+    "captchaImage": "#IMAGECAPTCHA",
+    "captchaInput": "input[name='AuthenticationFG.VERIFICATION_CODE']",
+    "loginBtn": "input[name='Action.VALIDATE_RM_PLUS_CREDENTIALS_CATCHA_DISABLED']"
+  },
+  "depositAccountsAll": {
+    "payModeRadio": {
+      "cash": "input[name='CustomAgentRDAccountFG.PAY_MODE_SELECTED_FOR_TRN'][value='C']",
+      "dopCheque": "input[name='CustomAgentRDAccountFG.PAY_MODE_SELECTED_FOR_TRN'][value='DC']",
+      "nonDopCheque": "input[name='CustomAgentRDAccountFG.PAY_MODE_SELECTED_FOR_TRN'][value='NDC']"
+    },
+    "search": {
+      "accountIdsTextarea": "textarea[name='CustomAgentRDAccountFG.ACCOUNT_NUMBER_FOR_SEARCH']",
+      "fetchBtn": "input[name='Action.FETCH_INPUT_ACCOUNT']",
+      "clearBtn": "input[name='Action.CLEAR_ACCOUNTS']"
+    },
+    "table": {
+      "container": "#SummaryList",
+      "rowCheckboxPrefix": "input[name^='CustomAgentRDAccountFG.SELECT_INDEX_ARRAY[']",
+      "accountNumberLinkPrefix": "a[name^='HREF_CustomAgentRDAccountFG.ACCOUNT_NUMBER_ALL_ARRAY[']",
+      "accountNumberSpanPrefix": "span[id^='HREF_CustomAgentRDAccountFG.ACCOUNT_NUMBER_ALL_ARRAY[']",
+      "accountNamePrefix": "span[id^='HREF_CustomAgentRDAccountFG.ACCOUNT_NAME_ALL_ARRAY[']",
+      "denominationPrefix": "span[id^='HREF_CustomAgentRDAccountFG.DEPOSIT_AMOUNT_ALL_ARRAY[']",
+      "monthPaidUptoPrefix": "span[id^='HREF_CustomAgentRDAccountFG.MONTH_PAID_UPTO_ALL_ARRAY[']",
+      "nextDueDatePrefix": "span[id^='HREF_CustomAgentRDAccountFG.NEXT_RD_INSTALLMENT_DATE_ALL_ARRAY[']"
+    },
+    "pagination": {
+      "prevBtn": "input[name='Action.AgentRDActSummaryAllListing.GOTO_PREV__']",
+      "nextBtn": "input[name='Action.AgentRDActSummaryAllListing.GOTO_NEXT__']",
+      "pageInput": "input[name='CustomAgentRDAccountFG.AgentRDActSummaryAllListing_REQUESTED_PAGE_NUMBER']",
+      "goBtn": "input[name='Action.AgentRDActSummaryAllListing.GOTO_PAGE__']",
+      "pageStatusText": ".paginationtxt1"
+    },
+    "actions": {
+      "saveSelectedBtn": "input[name='Action.SAVE_ACCOUNTS']",
+      "viewSavedInstallmentsBtn": "input[name='Action.VIEW_SAVED_INSTALLMENTS']",
+      "downloadFormatSelect": "select[name='CustomAgentRDAccountFG.OUTFORMAT']",
+      "downloadFormatValues": {
+        "pdf": "5",
+        "xls": "4"
+      },
+      "downloadOkBtn": "input[name='Action.GENERATE_REPORT']"
+    }
+  },
+  "savedInstallments": {
+    "table": {
+      "rowRadioSelector": "input[name='CustomAgentRDAccountFG.SELECTED_INDEX']",
+      "accountNumberPrefix": "span[id^='HREF_CustomAgentRDAccountFG.ACCOUNT_NUMBER_ARRAY[']",
+      "accountNamePrefix": "span[id^='HREF_CustomAgentRDAccountFG.ACCOUNT_NAME_ARRAY[']",
+      "denominationPrefix": "span[id^='HREF_CustomAgentRDAccountFG.DEPOSIT_AMOUNT_ARRAY[']",
+      "rebatePrefix": "span[id^='HREF_CustomAgentRDAccountFG.RD_REBATE_ARRAY[']",
+      "defaultFeePrefix": "span[id^='HREF_CustomAgentRDAccountFG.RD_DEFAUT_FEE_ARRAY[']",
+      "monthPaidUptoPrefix": "span[id^='HREF_CustomAgentRDAccountFG.MONTH_PAID_UPTO_ARRAY[']",
+      "aslaasNoPrefix": "span[id^='HREF_CustomAgentRDAccountFG.ASLAAS_NO_ARRAY[']",
+      "nextDueDatePrefix": "span[id^='HREF_CustomAgentRDAccountFG.NEXT_RD_INSTALLMENT_DATE_ARRAY[']",
+      "modifiedPrefix": "span[id^='HREF_CustomAgentRDAccountFG.MODIFIED_ARRAY[']"
+    },
+    "installmentEdit": {
+      "installmentCountInput": "input[name='CustomAgentRDAccountFG.RD_INSTALLMENT_NO']",
+      "calculateRebateBtn": "input[name='Action.CALCULATE_REBATE']",
+      "rebateDisplay": "span[id='HREF_CustomAgentRDAccountFG.REBATE']",
+      "defaultFeeDisplay": "span[id='HREF_CustomAgentRDAccountFG.DEFAULT_FEE']",
+      "paymentModeSelect": "select[name='CustomAgentRDAccountFG.MODE_RD_PAYMENT']",
+      "bankNameInput": "input[name='CustomAgentRDAccountFG.BANK_NAME_RDI']",
+      "chequeNoInput": "input[name='CustomAgentRDAccountFG.RD_CHEQUE_NO']",
+      "paymentAccountNoInput": "input[name='CustomAgentRDAccountFG.RD_ACCOUNT_NUMBER_FOR_PAYMENT']",
+      "saveModifiedBtn": "input[name='Action.ADD_TO_LIST']"
+    },
+    "actions": {
+      "payAllSavedBtn": "input[name='Action.PAY_ALL_SAVED_INSTALLMENTS']",
+      "deleteSavedBtn": "input[name='Action.DELETE_SAVED_RECORD']",
+      "backToListBtn": "input[name='Action.BACK_TO_ACCOUNT_LIST']"
+    }
+  },
+  "installmentReport": {
+    "fromDateInput": "input[name='CustomAgentRDAccountFG.REPORT_DATE_FROM']",
+    "toDateInput": "input[name='CustomAgentRDAccountFG.REPORT_DATE_TO']",
+    "referenceNoInput": "input[name='CustomAgentRDAccountFG.EBANKING_REF_NUMBER']",
+    "statusSelect": "select[name='CustomAgentRDAccountFG.INSTALLMENT_STATUS']",
+    "statusValues": {
+      "success": "SUC",
+      "pending": "PEN",
+      "failed": "FAL"
+    },
+    "chequeNoInput": "input[name='CustomAgentRDAccountFG.RD_CHEQUE_NO']",
+    "searchBtn": "input[name='Action.SEARCH_INSTALLMENT_DETAILS']",
+    "downloadFormatSelect": "select[name='CustomAgentRDAccountFG.OUTFORMAT']",
+    "downloadFormatValues": {
+      "pdf": "5",
+      "xls": "4"
+    },
+    "downloadOkBtn": "input[name='Action.GENERATE_REPORT']"
+  },
+  "linkAslaas": {
+    "rdAccountNoInput": "input[name='CustomAgentAslaasNoFG.RD_ACC_NO']",
+    "aslaasNoInput": "input[name='CustomAgentAslaasNoFG.ASLAAS_NO']",
+    "continueBtn": "input[name='Action.LOAD_CONFIRM_PAGE']"
+  },
+  "aslaasReport": {
+    "rdAccountNoInput": "input[name='CustomAgentAslaasNoFG.RD_ACC_NO']",
+    "aslaasNoInput": "input[name='CustomAgentAslaasNoFG.ASLAAS_NO']",
+    "searchBtn": "input[name='Action.SEARCH_ASLAAS_NUMBER']"
+  },
+  "noMobileAccounts": {
+    "downloadFormatSelect": "select[name='CustomAgentRDAccountFG.OUTFORMAT']",
+    "downloadOkBtn": "input[name='Action.GENERATE_REPORT']"
+  },
+  "adminLimits": {
+    "cashLotLimit": 20000,
+    "maxLotsPerSession": 5,
+    "defaultFetchBatchSize": 10
+  },
+  "agentIdentity": {
+    "agentIdSelector": "input#cxpsUserId, input[name='cxpsUserId']",
+    "firstNameSelector": "#firstName",
+    "lastNameSelector": "#lastName"
+  }
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const $ = (id) => document.getElementById(id);
+    let licenses = [];
+    let usageRows = [];
+    let diagnostics = [];
+    let payments = [];
+    let remoteConfig = null;
+    let editingLicKey = null;
+
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function formatINR(n) {
+      return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN');
+    }
+    function todayStr() {
+      const d = new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function addDaysStr(baseDateStr, days) {
+      const d = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
+      if (isNaN(d.getTime())) return todayStr();
+      d.setDate(d.getDate() + days);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function daysUntil(dateStr) {
+      if (!dateStr) return -999;
+      const target = new Date(dateStr + 'T23:59:59').getTime();
+      return Math.ceil((target - Date.now()) / 86400000);
+    }
+    function genLicenseKey() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const part = (len) => Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join('');
+      return `DOP-${part(4)}-${part(4)}`;
+    }
+    let toastTimer = null;
+    function showToast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+    function planDays(plan) {
+      if (plan === 'TRIAL_7D') return 7;
+      if (plan === 'MONTHLY') return 30;
+      if (plan === 'QUARTERLY') return 90;
+      if (plan === 'ANNUAL') return 365;
+      if (plan === 'LIFETIME') return 3650;
+      return 30;
+    }
+
+    // Tabs
+    function switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('hidden', p.id !== 'tab-' + name));
+    }
+    $('tabBar').addEventListener('click', (e) => {
+      const btn = e.target.closest('.tab-btn');
+      if (btn) switchTab(btn.dataset.tab);
+    });
+
+    // Auth
+    $('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('loginErr').classList.add('hidden');
+      $('loginBtn').disabled = true;
+      $('loginBtn').textContent = 'Signing in...';
+      try {
+        await signInWithEmailAndPassword(auth, $('loginEmail').value.trim(), $('loginPassword').value);
+      } catch (err) {
+        $('loginErr').textContent = err.message || 'Sign in failed';
+        $('loginErr').classList.remove('hidden');
+      } finally {
+        $('loginBtn').disabled = false;
+        $('loginBtn').textContent = 'Sign In to Control Panel';
+      }
+    });
+    $('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        $('loginScreen').classList.add('hidden');
+        $('appShell').classList.remove('hidden');
+        $('adminEmailLabel').textContent = `${user.email} · dop-rd-assistant`;
+        $('usageDateFilter').value = todayStr();
+        await loadAllData();
+      } else {
+        $('appShell').classList.add('hidden');
+        $('loginScreen').classList.remove('hidden');
+      }
+    });
+
+    async function loadAllData() {
+      try {
+        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap] = await Promise.all([
+          getDocs(collection(db, 'licenses')),
+          getDocs(query(collection(db, 'dailyUsage'), orderBy('date', 'desc'), limit(200))).catch(() => getDocs(collection(db, 'dailyUsage'))),
+          getDocs(query(collection(db, 'diagnostics'), orderBy('createdAt', 'desc'), limit(150))).catch(() => getDocs(collection(db, 'diagnostics'))),
+          getDocs(query(collection(db, 'paymentRequests'), orderBy('submittedAt', 'desc'), limit(100))).catch(() => getDocs(collection(db, 'paymentRequests'))),
+          getDoc(doc(db, 'config', 'selectors'))
+        ]);
+        licenses = licSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        usageRows = useSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        diagnostics = diagSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        remoteConfig = cfgSnap.exists() ? cfgSnap.data() : null;
+
+        renderOverview();
+        renderLicenses();
+        renderUsage();
+        renderDiagnostics();
+        renderPayments();
+        renderSelectorsTab();
+      } catch (err) {
+        console.error(err);
+        showToast('Firestore read error: check Admin UID in Rules (' + (err.code || err.message) + ')');
+      }
+    }
+    $('refreshAllBtn').addEventListener('click', () => loadAllData().then(() => showToast('Refreshed live data')));
+
+    // Render Overview
+    function renderOverview() {
+      const today = todayStr();
+      let active = 0, expiring = 0;
+      licenses.forEach(l => {
+        const dLeft = daysUntil(l.expiresAt);
+        if ((l.status === 'ACTIVE' || l.status === 'TRIAL') && dLeft >= 0) {
+          active++;
+          if (dLeft <= 7) expiring++;
+        }
+      });
+      const todayUse = usageRows.filter(u => u.date === today);
+      const tLots = todayUse.reduce((s, u) => s + Number(u.lotsCount || 0), 0);
+      const tAmt = todayUse.reduce((s, u) => s + Number(u.totalAmountInr || 0), 0);
+      const openDiag = diagnostics.filter(d => (d.status || 'OPEN') === 'OPEN').length;
+      const pendPay = payments.filter(p => (p.status || 'PENDING') === 'PENDING').length;
+
+      $('kpiActive').textContent = String(active);
+      $('kpiExpiring').textContent = String(expiring);
+      $('kpiTodayLots').textContent = String(tLots);
+      $('kpiTodayAmt').textContent = formatINR(tAmt);
+      $('kpiOpenDiag').textContent = String(openDiag);
+      $('kpiPendingUpi').textContent = String(pendPay);
+
+      $('diagBadge').textContent = String(openDiag);
+      $('diagBadge').classList.toggle('hidden', openDiag === 0);
+      $('payBadge').textContent = String(pendPay);
+      $('payBadge').classList.toggle('hidden', pendPay === 0);
+
+      $('overviewStatusBox').innerHTML = remoteConfig
+        ? `Remote <code>config/selectors</code> is <strong>LIVE</strong> (v${esc(remoteConfig.version || '3.1.0')}) · ${licenses.length} total license(s) issued · ${remoteConfig.broadcastNotice ? 'Broadcast active: "' + esc(remoteConfig.broadcastNotice) + '"' : 'No broadcast notice active.'}`
+        : `<span style="color:var(--warn);font-weight:700;">⚠ Remote selectors not seeded yet.</span> Tap <strong>Push / Seed Selectors</strong> above to initialize <code>config/selectors</code> in 1 click.`;
+    }
+
+    // Render Licenses
+    function getAgentLabel(licKey) {
+      const found = licenses.find(l => l.id === licKey);
+      return found ? (found.agentLabel || licKey) : licKey;
+    }
+    function renderLicenses() {
+      const q = ($('licSearch').value || '').trim().toLowerCase();
+      const stf = $('licStatusFilter').value;
+      const list = licenses.filter(l => {
+        const dLeft = daysUntil(l.expiresAt);
+        const effStatus = l.status === 'SUSPENDED' ? 'SUSPENDED' : (dLeft < 0 ? 'EXPIRED' : l.status);
+        if (stf === 'EXPIRING' && !(dLeft >= 0 && dLeft <= 7 && effStatus !== 'SUSPENDED')) return false;
+        else if (stf !== 'ALL' && stf !== 'EXPIRING' && effStatus !== stf) return false;
+        if (!q) return true;
+        return (l.id || '').toLowerCase().includes(q)
+          || (l.agentLabel || '').toLowerCase().includes(q)
+          || (l.notes || '').toLowerCase().includes(q);
+      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+      const host = $('licensesList');
+      if (list.length === 0) {
+        host.innerHTML = '<div class="empty-box">No licenses found. Tap <strong>+ Issue New License</strong> to create your first agent key.</div>';
+        return;
+      }
+
+      host.innerHTML = list.map(l => {
+        const dLeft = daysUntil(l.expiresAt);
+        const isSusp = l.status === 'SUSPENDED';
+        const isExp = !isSusp && dLeft < 0;
+        const pillCls = isSusp || isExp ? 'pill-bad' : (dLeft <= 7 ? 'pill-warn' : 'pill-ok');
+        const stLabel = isSusp ? 'SUSPENDED' : (isExp ? 'EXPIRED' : `${l.status} · ${dLeft}d left`);
+        const idsBound = Array.isArray(l.allowedAgentIdHashes) ? l.allowedAgentIdHashes.length : 0;
+        const dev = l.boundDevices || {};
+        return `
+          <div class="entity-card">
+            <div class="entity-top">
+              <div>
+                <span class="key-chip" data-copy-key="${esc(l.id)}" title="Tap to copy">${esc(l.id)} ❐</span>
+                <span class="pill ${pillCls}" style="margin-left:6px;">${esc(stLabel)}</span>
+                <span class="pill ${l.idPolicy === 'MULTI' ? 'pill-blue' : 'pill-slate'}" style="margin-left:4px;">
+                  ${l.idPolicy === 'MULTI' ? `Multi-ID (max ${l.maxAgentIds || 3})` : 'Single-ID'}
+                </span>
+                <div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(l.agentLabel || 'Unnamed Agent')}</div>
+                <div class="meta-line">
+                  Plan: <strong>${esc(l.plan || 'MONTHLY')}</strong> · Expires: <strong>${esc(l.expiresAt || '—')}</strong> ·
+                  Agent IDs Bound: <strong>${idsBound}/${l.maxAgentIds || 1}</strong> ·
+                  Devices: ${dev.androidHash ? '📱✓' : '📱—'} ${dev.pcHash ? '💻✓' : '💻—'}
+                  ${l.appVersion ? ` · v${esc(l.appVersion)}` : ''}
+                  ${l.notes ? `<br>Note: ${esc(l.notes)}` : ''}
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn small" data-ext-days="30" data-lic="${esc(l.id)}">+30d</button>
+                <button class="btn small" data-ext-days="90" data-lic="${esc(l.id)}">+90d</button>
+                <button class="btn small" data-toggle-policy="${esc(l.id)}">${l.idPolicy === 'MULTI' ? 'Set Single-ID' : 'Set Multi-ID'}</button>
+                <button class="btn small" data-reset-dev="${esc(l.id)}">Reset Devices</button>
+                <button class="btn small" data-edit-lic="${esc(l.id)}">Edit</button>
+                <button class="btn small ${isSusp ? 'teal' : 'danger'}" data-toggle-susp="${esc(l.id)}">${isSusp ? 'Activate' : 'Suspend'}</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    $('licSearch').addEventListener('input', renderLicenses);
+    $('licStatusFilter').addEventListener('change', renderLicenses);
+
+    // License Modal
+    function openLicModal(existing) {
+      editingLicKey = existing ? existing.id : null;
+      $('licModalTitle').textContent = existing ? `Edit License · ${existing.id}` : 'Issue New License';
+      $('fLicKey').value = existing ? existing.id : genLicenseKey();
+      $('fLicKey').disabled = !!existing;
+      $('regenKeyBtn').classList.toggle('hidden', !!existing);
+      $('fAgentLabel').value = existing ? (existing.agentLabel || '') : '';
+      $('fPlan').value = existing ? (existing.plan || 'MONTHLY') : 'MONTHLY';
+      $('fStatus').value = existing ? (existing.status || 'ACTIVE') : 'ACTIVE';
+      $('fExpiresAt').value = existing ? (existing.expiresAt || addDaysStr(todayStr(), 30)) : addDaysStr(todayStr(), 30);
+      $('fIdPolicy').value = existing ? (existing.idPolicy || 'SINGLE') : 'SINGLE';
+      $('fMaxIds').value = existing ? (existing.maxAgentIds || 1) : 1;
+      $('fNotes').value = existing ? (existing.notes || '') : '';
+      $('licModal').classList.remove('hidden');
+    }
+    $('openNewLicModalBtn').addEventListener('click', () => openLicModal(null));
+    $('quickNewLicBtn').addEventListener('click', () => { switchTab('licenses'); openLicModal(null); });
+    $('closeLicModalBtn').addEventListener('click', () => $('licModal').classList.add('hidden'));
+    $('cancelLicBtn').addEventListener('click', () => $('licModal').classList.add('hidden'));
+    $('regenKeyBtn').addEventListener('click', () => { $('fLicKey').value = genLicenseKey(); });
+    $('fPlan').addEventListener('change', () => {
+      if (!editingLicKey) $('fExpiresAt').value = addDaysStr(todayStr(), planDays($('fPlan').value));
+    });
+    $('fIdPolicy').addEventListener('change', () => {
+      $('fMaxIds').value = $('fIdPolicy').value === 'MULTI' ? Math.max(2, Number($('fMaxIds').value || 3)) : 1;
+    });
+
+    $('licForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const key = $('fLicKey').value.trim().toUpperCase();
+      const policy = $('fIdPolicy').value;
+      const maxIds = policy === 'SINGLE' ? 1 : Math.max(2, parseInt($('fMaxIds').value, 10) || 3);
+      const existing = licenses.find(l => l.id === key);
+      const payload = {
+        agentLabel: $('fAgentLabel').value.trim(),
+        plan: $('fPlan').value,
+        status: $('fStatus').value,
+        expiresAt: $('fExpiresAt').value,
+        idPolicy: policy,
+        maxAgentIds: maxIds,
+        notes: $('fNotes').value.trim(),
+        allowedAgentIdHashes: existing ? (existing.allowedAgentIdHashes || []) : [],
+        boundDevices: existing ? (existing.boundDevices || {}) : {},
+        createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
+        updatedAt: Date.now()
+      };
+      await setDoc(doc(db, 'licenses', key), payload, { merge: true });
+      $('licModal').classList.add('hidden');
+      showToast(existing ? `Updated ${key}` : `Issued ${key}`);
+      await loadAllData();
+    });
+
+    $('licensesList').addEventListener('click', async (e) => {
+      const copyEl = e.target.closest('[data-copy-key]');
+      if (copyEl) {
+        navigator.clipboard?.writeText(copyEl.dataset.copyKey);
+        showToast('Copied ' + copyEl.dataset.copyKey);
+        return;
+      }
+      const extBtn = e.target.closest('[data-ext-days]');
+      if (extBtn) {
+        const key = extBtn.dataset.lic;
+        const days = parseInt(extBtn.dataset.extDays, 10);
+        const lic = licenses.find(l => l.id === key);
+        const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
+        const nextExp = addDaysStr(base, days);
+        await updateDoc(doc(db, 'licenses', key), { expiresAt: nextExp, status: 'ACTIVE', updatedAt: Date.now() });
+        showToast(`Extended ${key} to ${nextExp}`);
+        await loadAllData();
+        return;
+      }
+      const polBtn = e.target.closest('[data-toggle-policy]');
+      if (polBtn) {
+        const key = polBtn.dataset.togglePolicy;
+        const lic = licenses.find(l => l.id === key);
+        const nextPol = lic.idPolicy === 'MULTI' ? 'SINGLE' : 'MULTI';
+        await updateDoc(doc(db, 'licenses', key), {
+          idPolicy: nextPol,
+          maxAgentIds: nextPol === 'MULTI' ? Math.max(3, lic.maxAgentIds || 3) : 1,
+          updatedAt: Date.now()
+        });
+        showToast(`${key} switched to ${nextPol}-ID`);
+        await loadAllData();
+        return;
+      }
+      const rstBtn = e.target.closest('[data-reset-dev]');
+      if (rstBtn) {
+        const key = rstBtn.dataset.resetDev;
+        if (!confirm(`Reset bound Phone/PC slots for ${key}? The agent can re-activate on a new device.`)) return;
+        await updateDoc(doc(db, 'licenses', key), { boundDevices: {}, updatedAt: Date.now() });
+        showToast(`Device slots cleared for ${key}`);
+        await loadAllData();
+        return;
+      }
+      const editBtn = e.target.closest('[data-edit-lic]');
+      if (editBtn) {
+        const lic = licenses.find(l => l.id === editBtn.dataset.editLic);
+        if (lic) openLicModal(lic);
+        return;
+      }
+      const suspBtn = e.target.closest('[data-toggle-susp]');
+      if (suspBtn) {
+        const key = suspBtn.dataset.toggleSusp;
+        const lic = licenses.find(l => l.id === key);
+        const nextSt = lic.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
+        await updateDoc(doc(db, 'licenses', key), { status: nextSt, updatedAt: Date.now() });
+        showToast(`${key} marked ${nextSt}`);
+        await loadAllData();
+      }
+    });
+
+    // Render Daily Usage
+    function renderUsage() {
+      const df = $('usageDateFilter').value;
+      const rows = df ? usageRows.filter(u => u.date === df) : usageRows;
+      const agents = new Set(rows.map(r => r.licenseKey)).size;
+      const lots = rows.reduce((s, r) => s + Number(r.lotsCount || 0), 0);
+      const acs = rows.reduce((s, r) => s + Number(r.totalAccounts || 0), 0);
+      const amt = rows.reduce((s, r) => s + Number(r.totalAmountInr || 0), 0);
+
+      $('uKpiAgents').textContent = String(agents);
+      $('uKpiLots').textContent = String(lots);
+      $('uKpiAcs').textContent = String(acs);
+      $('uKpiAmt').textContent = formatINR(amt);
+
+      const host = $('usageList');
+      if (rows.length === 0) {
+        host.innerHTML = `<div class="empty-box">No paid lot usage synced${df ? ' for ' + esc(df) : ''} yet.</div>`;
+        return;
+      }
+      host.innerHTML = rows.map(u => {
+        const breakdown = Array.isArray(u.lotBreakdown) ? u.lotBreakdown : [];
+        return `
+          <div class="entity-card">
+            <div class="entity-top">
+              <div>
+                <strong>${esc(getAgentLabel(u.licenseKey))}</strong>
+                <span class="pill pill-blue" style="margin-left:6px;">${esc(u.licenseKey)}</span>
+                <span class="pill pill-slate" style="margin-left:4px;">${esc(u.date)} · ${esc(u.platform || 'ANDROID')}</span>
+              </div>
+              <div style="text-align:right;font-family:ui-monospace,monospace;">
+                <strong style="color:var(--teal);font-size:15px;">${formatINR(u.totalAmountInr)}</strong>
+                <div class="meta-line">${u.lotsCount || 0} lot(s) · ${u.totalAccounts || 0} AC(s)</div>
+              </div>
+            </div>
+            ${breakdown.length > 0 ? `
+              <div class="lot-mini-list">
+                ${breakdown.map((b, i) => `
+                  <div class="lot-mini-row">
+                    <span>Lot #${i + 1} · ${b.accountsCount || 0} AC(s) · ${esc(b.payMode || 'Cash')}</span>
+                    <strong>${formatINR(b.amountInr)}</strong>
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+    $('usageDateFilter').addEventListener('change', renderUsage);
+    $('usageTodayBtn').addEventListener('click', () => { $('usageDateFilter').value = todayStr(); renderUsage(); });
+    $('usageAllBtn').addEventListener('click', () => { $('usageDateFilter').value = ''; renderUsage(); });
+
+    // Render Diagnostics
+    function renderDiagnostics() {
+      const sf = $('diagStatusFilter').value;
+      const tf = $('diagTypeFilter').value;
+      const rows = diagnostics.filter(d => {
+        const st = d.status || 'OPEN';
+        if (sf !== 'ALL' && st !== sf) return false;
+        if (tf !== 'ALL' && d.type !== tf) return false;
+        return true;
+      });
+      const host = $('diagnosticsList');
+      if (rows.length === 0) {
+        host.innerHTML = '<div class="empty-box">Zero matching diagnostic alerts—all systems clean!</div>';
+        return;
+      }
+      host.innerHTML = rows.map(d => {
+        const isOpen = (d.status || 'OPEN') === 'OPEN';
+        return `
+          <div class="entity-card">
+            <div class="entity-top">
+              <div>
+                <span class="pill ${d.type === 'SELECTOR_DRIFT' ? 'pill-warn' : 'pill-bad'}">${esc(d.type || 'ALERT')}</span>
+                <span class="pill ${isOpen ? 'pill-bad' : 'pill-ok'}" style="margin-left:4px;">${isOpen ? 'OPEN' : 'RESOLVED'}</span>
+                <span class="pill pill-slate" style="margin-left:4px;">${esc(d.platform || 'ANDROID')} v${esc(d.appVersion || '?')}</span>
+                <div style="font-weight:700;margin-top:6px;">${esc(d.summary || 'Diagnostic alert')}</div>
+                <div class="meta-line">
+                  Agent: <strong>${esc(getAgentLabel(d.licenseKey))}</strong> (${esc(d.licenseKey)}) ·
+                  ${d.createdAt ? new Date(d.createdAt).toLocaleString() : ''}
+                  ${d.missingSelectorKey ? `<br>Missing Selector: <code>${esc(d.missingSelectorKey)}</code>` : ''}
+                  ${d.counts ? `<br>Counts: ${esc(JSON.stringify(d.counts))}` : ''}
+                </div>
+              </div>
+              <div class="btn-row">
+                <button class="btn small ${isOpen ? 'teal' : ''}" data-diag-toggle="${esc(d.id)}" data-next="${isOpen ? 'RESOLVED' : 'OPEN'}">
+                  ${isOpen ? 'Mark Resolved' : 'Reopen'}
+                </button>
+                <button class="btn small danger" data-diag-del="${esc(d.id)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    $('diagStatusFilter').addEventListener('change', renderDiagnostics);
+    $('diagTypeFilter').addEventListener('change', renderDiagnostics);
+    $('diagnosticsList').addEventListener('click', async (e) => {
+      const tBtn = e.target.closest('[data-diag-toggle]');
+      if (tBtn) {
+        await updateDoc(doc(db, 'diagnostics', tBtn.dataset.diagToggle), { status: tBtn.dataset.next });
+        showToast('Alert updated');
+        await loadAllData();
+        return;
+      }
+      const dBtn = e.target.closest('[data-diag-del]');
+      if (dBtn) {
+        await deleteDoc(doc(db, 'diagnostics', dBtn.dataset.diagDel));
+        showToast('Alert deleted');
+        await loadAllData();
+      }
+    });
+
+    // Render UPI Payments
+    function renderPayments() {
+      const host = $('paymentsList');
+      if (payments.length === 0) {
+        host.innerHTML = '<div class="empty-box">No manual UPI renewal requests yet.</div>';
+        return;
+      }
+      host.innerHTML = payments.map(p => {
+        const isPending = (p.status || 'PENDING') === 'PENDING';
+        return `
+          <div class="entity-card">
+            <div class="entity-top">
+              <div>
+                <span class="pill ${isPending ? 'pill-warn' : (p.status === 'APPROVED' ? 'pill-ok' : 'pill-bad')}">${esc(p.status || 'PENDING')}</span>
+                <strong style="margin-left:6px;">${esc(getAgentLabel(p.licenseKey))}</strong> (${esc(p.licenseKey)})
+                <div class="meta-line">
+                  Plan: <strong>${esc(p.planRequested || 'MONTHLY')}</strong> · Amount: <strong>${formatINR(p.amountInr)}</strong> ·
+                  UTR: <code>${esc(p.utrNumber || '—')}</code> · ${p.submittedAt ? new Date(p.submittedAt).toLocaleString() : ''}
+                </div>
+              </div>
+              ${isPending ? `
+                <div class="btn-row">
+                  <button class="btn teal small" data-pay-approve="${esc(p.id)}">Approve &amp; Extend</button>
+                  <button class="btn danger small" data-pay-reject="${esc(p.id)}">Reject</button>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+    $('paymentsList').addEventListener('click', async (e) => {
+      const appBtn = e.target.closest('[data-pay-approve]');
+      if (appBtn) {
+        const req = payments.find(p => p.id === appBtn.dataset.payApprove);
+        if (!req) return;
+        const lic = licenses.find(l => l.id === req.licenseKey);
+        const days = planDays(req.planRequested);
+        const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
+        const nextExp = addDaysStr(base, days);
+        await updateDoc(doc(db, 'licenses', req.licenseKey), {
+          status: 'ACTIVE', plan: req.planRequested || 'MONTHLY', expiresAt: nextExp, updatedAt: Date.now()
+        });
+        await updateDoc(doc(db, 'paymentRequests', req.id), { status: 'APPROVED', approvedAt: Date.now() });
+        showToast(`Approved UTR & extended ${req.licenseKey} to ${nextExp}`);
+        await loadAllData();
+        return;
+      }
+      const rejBtn = e.target.closest('[data-pay-reject]');
+      if (rejBtn) {
+        await updateDoc(doc(db, 'paymentRequests', rejBtn.dataset.payReject), { status: 'REJECTED', rejectedAt: Date.now() });
+        showToast('Payment request marked Rejected');
+        await loadAllData();
+      }
+    });
+
+    // Remote Selectors & Broadcast
+    function renderSelectorsTab() {
+      if (remoteConfig) {
+        $('cfgVersion').value = remoteConfig.version || '3.1.0';
+        $('cfgMinApp').value = remoteConfig.minSupportedVersion || '2.0.0';
+        $('cfgApkUrl').value = remoteConfig.latestApkUrl || '';
+        $('cfgBroadcast').value = remoteConfig.broadcastNotice || '';
+        $('cfgSelectorsJson').value = typeof remoteConfig.selectorsJson === 'string'
+          ? remoteConfig.selectorsJson
+          : JSON.stringify(remoteConfig.selectorsJson || BUILTIN_SELECTORS_SEED, null, 2);
+      } else {
+        $('cfgVersion').value = '3.1.0';
+        $('cfgMinApp').value = '2.0.0';
+        $('cfgSelectorsJson').value = JSON.stringify(BUILTIN_SELECTORS_SEED, null, 2);
+      }
+    }
+    $('seedDefaultSelectorsBtn').addEventListener('click', () => {
+      $('cfgVersion').value = BUILTIN_SELECTORS_SEED.manifestVersion || '3.1.0';
+      $('cfgSelectorsJson').value = JSON.stringify(BUILTIN_SELECTORS_SEED, null, 2);
+      showToast('Loaded built-in v1.2.4 selectors into editor — tap Push Live to save');
+    });
+    $('quickSeedSelBtn').addEventListener('click', () => switchTab('selectors'));
+
+    $('saveSelectorsBtn').addEventListener('click', async () => {
+      const raw = $('cfgSelectorsJson').value.trim();
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (err) {
+        showToast('Invalid JSON: ' + err.message);
+        return;
+      }
+      await setDoc(doc(db, 'config', 'selectors'), {
+        version: $('cfgVersion').value.trim() || parsed.manifestVersion || '3.1.0',
+        minSupportedVersion: $('cfgMinApp').value.trim() || '2.0.0',
+        latestApkUrl: $('cfgApkUrl').value.trim(),
+        broadcastNotice: $('cfgBroadcast').value.trim(),
+        selectorsJson: JSON.stringify(parsed),
+        updatedAt: Date.now()
+      }, { merge: true });
+      showToast('Pushed live to config/selectors!');
+      await loadAllData();
+    });
+  </script>
+</body>
+</html>
