@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DOP RD Assistant — Admin Control Panel</title>
+  <title>VU Admin Panel — For DoP RD Assistant</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -87,7 +87,46 @@
       font-weight: 800; font-size: 13px;
     }
     .topbar-title { font-size: 15px; font-weight: 700; }
-    .topbar-sub { font-size: 11px; color: #94a3b8; }
+    .topbar-sub { font-size: 11.5px; color: #94a3b8; line-height: 1.25; }
+    .admin-profile-btn {
+      margin-top: 3px;
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.10); border: 1px solid rgba(148,163,184,0.30);
+      color: #e2e8f0; padding: 2px 9px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; cursor: pointer;
+    }
+    .admin-profile-btn:hover { background: rgba(59,130,246,0.28); border-color: #60a5fa; color: #fff; }
+    .role-tag {
+      background: #1d4ed8; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 6px; border-radius: 999px; text-transform: uppercase; letter-spacing: 0.03em;
+    }
+    .role-tag.owner { background: #0f766e; }
+    .btn.filter-active {
+      background: var(--primary); border-color: var(--primary); color: #fff;
+    }
+    .diag-stats-row {
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px;
+    }
+    .diag-stat-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #f8fafc; border: 1px solid #cbd5e1; color: #334155;
+      padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 700;
+      font-family: ui-monospace, monospace;
+    }
+    .diag-stat-chip.warn { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+    .perm-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 6px; margin-top: 6px;
+    }
+    .perm-chk {
+      display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600;
+      color: var(--ink2); background: #f8fafc; border: 1px solid var(--hair);
+      padding: 6px 8px; border-radius: 7px; cursor: pointer;
+    }
+    .perm-chk input { width: auto; }
+    .admin-member-card {
+      border: 1px solid var(--hair); border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 8px; background: #f8fafc;
+    }
     .tab-bar {
       position: sticky;
       top: 56px;
@@ -333,9 +372,9 @@
   <!-- ADMIN LOGIN SCREEN -->
   <div id="loginScreen" class="login-wrap">
     <div class="login-card">
-      <div class="brand-badge">RD</div>
-      <h1>DOP RD Admin Panel</h1>
-      <p>Sign in with your Firebase Admin email &amp; password. Protected by Firestore Admin UID rules.</p>
+      <div class="brand-badge">VU</div>
+      <h1>VU Admin Panel</h1>
+      <p>For DoP RD Assistant · Sign in with your authorized Admin email &amp; password.</p>
       <form id="loginForm">
         <div style="margin-bottom:12px;">
           <label class="field-label" for="loginEmail">Admin Email</label>
@@ -355,10 +394,15 @@
   <div id="appShell" class="hidden">
     <header class="topbar">
       <div class="topbar-left">
-        <div class="topbar-logo">RD</div>
+        <div class="topbar-logo">VU</div>
         <div>
-          <div class="topbar-title">DOP RD Control Plane</div>
-          <div id="adminEmailLabel" class="topbar-sub">dop-rd-assistant</div>
+          <div class="topbar-title">VU Admin Panel</div>
+          <div class="topbar-sub">For DoP RD Assistant</div>
+          <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
+            <span id="adminRoleBadge" class="role-tag owner">Owner</span>
+            <span id="adminDisplayNameTop">Admin</span>
+            <span style="opacity:0.75;">▾</span>
+          </button>
         </div>
       </div>
       <div class="btn-row">
@@ -455,8 +499,12 @@
             <div class="subtitle">Synced automatically when agents complete a paid lot (zero customer PII)</div>
           </div>
           <div class="btn-row">
+            <select id="usageAgentFilter" style="width:auto;min-width:170px;">
+              <option value="ALL">All Agents (Combined)</option>
+            </select>
             <input type="date" id="usageDateFilter" style="width:auto;">
-            <button id="usageTodayBtn" class="btn small">Today</button>
+            <button id="usageTodayBtn" class="btn small filter-active">Today</button>
+            <button id="usageYesterdayBtn" class="btn small">Yesterday</button>
             <button id="usageAllBtn" class="btn small">All Recent</button>
           </div>
         </div>
@@ -511,7 +559,8 @@
             <div class="subtitle">Push portal fixes or announcements live to all Android &amp; Edge apps</div>
           </div>
           <div class="btn-row">
-            <button id="seedDefaultSelectorsBtn" class="btn small">Load Built-in v1.2.4 Selectors</button>
+            <button id="formatSelectorsJsonBtn" class="btn small">{ } Format JSON</button>
+            <button id="seedDefaultSelectorsBtn" class="btn small">Load Default Selectors (v3.1.0)</button>
             <button id="saveSelectorsBtn" class="btn primary small">Push Live to All Agents</button>
           </div>
         </div>
@@ -531,9 +580,19 @@
               <input type="url" id="cfgApkUrl" placeholder="https://...">
             </div>
           </div>
-          <div style="margin-bottom:12px;">
-            <label class="field-label" for="cfgBroadcast">Broadcast Banner Notice (Leave blank to hide)</label>
-            <input type="text" id="cfgBroadcast" placeholder="e.g. DOP portal maintenance today 2-3 PM">
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label class="field-label" for="cfgCashLimit">Global Cash Lot Limit (₹)</label>
+              <input type="number" id="cfgCashLimit" min="1000" step="500" placeholder="20000">
+            </div>
+            <div>
+              <label class="field-label" for="cfgMaxLots">Global Max Lots Per Session</label>
+              <input type="number" id="cfgMaxLots" min="1" max="20" step="1" placeholder="5">
+            </div>
+            <div>
+              <label class="field-label" for="cfgBroadcast">Broadcast Banner Notice (Blank to hide)</label>
+              <input type="text" id="cfgBroadcast" placeholder="e.g. DOP portal maintenance today 2-3 PM">
+            </div>
           </div>
           <div>
             <label class="field-label" for="cfgSelectorsJson">selectors.json Payload</label>
@@ -614,6 +673,81 @@
           <button type="submit" class="btn primary">Save License</button>
         </div>
       </form>
+    </div>
+  </div>
+
+    <!-- ADMIN PROFILE & OWNER RBAC MANAGEMENT MODAL -->
+  <div id="adminProfileModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:620px;">
+      <div class="modal-head">
+        <div>
+          <h3 id="profileModalTitle">Admin Profile</h3>
+          <div id="profileModalSub" class="subtitle">VU Admin Panel · For DoP RD Assistant</div>
+        </div>
+        <button id="closeProfileModalBtn" class="btn small">×</button>
+      </div>
+
+      <div class="panel" style="margin-bottom:12px;">
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="profNameInput">Display Name</label>
+            <input type="text" id="profNameInput" placeholder="Your Name">
+          </div>
+          <div>
+            <label class="field-label">Designation &amp; Email</label>
+            <div id="profRoleEmailBox" class="meta-line" style="padding:8px 0;font-weight:600;color:var(--ink);"></div>
+          </div>
+        </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label">Your Active Permissions</label>
+          <div id="profMyPermsBox" class="diag-stats-row"></div>
+        </div>
+        <button type="button" id="saveOwnProfileBtn" class="btn primary small">Save My Profile</button>
+      </div>
+
+      <!-- OWNER-ONLY ADMIN & PERMISSIONS MANAGER -->
+      <div id="ownerManageSection" class="hidden">
+        <div class="panel" style="margin-bottom:12px;">
+          <h4 style="font-size:14px;margin-bottom:8px;">+ Add / Update Admin Member</h4>
+          <form id="addAdminForm">
+            <div class="form-grid" style="margin-bottom:8px;">
+              <div>
+                <label class="field-label" for="newAdmEmail">Admin Email (Firebase Auth)</label>
+                <input type="email" id="newAdmEmail" required placeholder="member@gmail.com">
+              </div>
+              <div>
+                <label class="field-label" for="newAdmName">Admin Name</label>
+                <input type="text" id="newAdmName" required placeholder="e.g. Rahul Verma">
+              </div>
+              <div>
+                <label class="field-label" for="newAdmRole">Designation</label>
+                <select id="newAdmRole">
+                  <option value="Admin" selected>Admin</option>
+                  <option value="Support Admin">Support Admin</option>
+                  <option value="Owner">Owner (Full Control)</option>
+                </select>
+              </div>
+            </div>
+            <label class="field-label">Assigned Permissions</label>
+            <div class="perm-grid" id="newAdmPermsGrid">
+              <label class="perm-chk"><input type="checkbox" value="overview" checked> Overview</label>
+              <label class="perm-chk"><input type="checkbox" value="licenses" checked> Licenses</label>
+              <label class="perm-chk"><input type="checkbox" value="usage" checked> Daily Usage</label>
+              <label class="perm-chk"><input type="checkbox" value="diagnostics" checked> Diagnostics</label>
+              <label class="perm-chk"><input type="checkbox" value="payments"> UPI Approvals</label>
+              <label class="perm-chk"><input type="checkbox" value="selectors"> Selectors &amp; Broadcast</label>
+            </div>
+            <div class="btn-row" style="justify-content:flex-end;margin-top:10px;">
+              <button type="submit" class="btn teal small">Save Admin Member</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel" style="margin-bottom:0;">
+          <h4 style="font-size:14px;margin-bottom:8px;">Existing Admins &amp; Permissions</h4>
+          <div id="adminMembersList"></div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -831,6 +965,19 @@
     let payments = [];
     let remoteConfig = null;
     let editingLicKey = null;
+    let currentUser = null;
+    let adminMembers = [];
+    let currentAdminProfile = null;
+    let usageFilterMode = 'TODAY'; // 'TODAY' | 'YESTERDAY' | 'ALL' | 'CUSTOM'
+    const ALL_PERMS = ['overview', 'licenses', 'usage', 'diagnostics', 'payments', 'selectors'];
+    const PERM_LABELS = {
+      overview: 'Overview',
+      licenses: 'Licenses',
+      usage: 'Daily Usage',
+      diagnostics: 'Diagnostics',
+      payments: 'UPI Approvals',
+      selectors: 'Selectors & Broadcast'
+    };
 
     function esc(s) {
       return String(s == null ? '' : s)
@@ -842,6 +989,41 @@
     function todayStr() {
       const d = new Date();
       return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function yesterdayStr() {
+      const d = new Date();
+      d.setDate(d.getDate() - 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+    function prettyJsonStr(val) {
+      try {
+        const obj = typeof val === 'string' ? JSON.parse(val) : val;
+        return JSON.stringify(obj, null, 2);
+      } catch (_e) {
+        return typeof val === 'string' ? val : JSON.stringify(BUILTIN_SELECTORS_SEED, null, 2);
+      }
+    }
+    function hasPerm(perm) {
+      if (!currentAdminProfile) return true;
+      if (String(currentAdminProfile.role || '').toLowerCase() === 'owner') return true;
+      return Array.isArray(currentAdminProfile.permissions) && currentAdminProfile.permissions.includes(perm);
+    }
+    function applyAdminRoleUI() {
+      const prof = currentAdminProfile || { name: 'Admin', role: 'Owner', permissions: ALL_PERMS };
+      const isOwner = String(prof.role || '').toLowerCase() === 'owner';
+      if ($('adminRoleBadge')) {
+        $('adminRoleBadge').textContent = prof.role || 'Admin';
+        $('adminRoleBadge').className = 'role-tag ' + (isOwner ? 'owner' : '');
+      }
+      if ($('adminDisplayNameTop')) {
+        $('adminDisplayNameTop').textContent = prof.name || (currentUser && currentUser.email ? currentUser.email.split('@')[0] : 'Admin');
+      }
+      document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
+        const allowed = hasPerm(btn.dataset.tab);
+        btn.classList.toggle('hidden', !allowed);
+      });
+      if ($('quickNewLicBtn')) $('quickNewLicBtn').classList.toggle('hidden', !hasPerm('licenses'));
+      if ($('quickSeedSelBtn')) $('quickSeedSelBtn').classList.toggle('hidden', !hasPerm('selectors'));
     }
     function addDaysStr(baseDateStr, days) {
       const d = baseDateStr ? new Date(baseDateStr + 'T00:00:00') : new Date();
@@ -906,12 +1088,16 @@
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
+        currentUser = user;
         $('loginScreen').classList.add('hidden');
         $('appShell').classList.remove('hidden');
-        $('adminEmailLabel').textContent = `${user.email} · dop-rd-assistant`;
+        usageFilterMode = 'TODAY';
         $('usageDateFilter').value = todayStr();
+        updateUsageFilterButtons();
         await loadAllData();
       } else {
+        currentUser = null;
+        currentAdminProfile = null;
         $('appShell').classList.add('hidden');
         $('loginScreen').classList.remove('hidden');
       }
@@ -919,18 +1105,37 @@
 
     async function loadAllData() {
       try {
-        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap] = await Promise.all([
+        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap, admSnap] = await Promise.all([
           getDocs(collection(db, 'licenses')),
           getDocs(query(collection(db, 'dailyUsage'), orderBy('date', 'desc'), limit(200))).catch(() => getDocs(collection(db, 'dailyUsage'))),
           getDocs(query(collection(db, 'diagnostics'), orderBy('createdAt', 'desc'), limit(150))).catch(() => getDocs(collection(db, 'diagnostics'))),
           getDocs(query(collection(db, 'paymentRequests'), orderBy('submittedAt', 'desc'), limit(100))).catch(() => getDocs(collection(db, 'paymentRequests'))),
-          getDoc(doc(db, 'config', 'selectors'))
+          getDoc(doc(db, 'config', 'selectors')),
+          getDocs(collection(db, 'admins')).catch(() => ({ docs: [] }))
         ]);
         licenses = licSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         usageRows = useSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         diagnostics = diagSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
         remoteConfig = cfgSnap.exists() ? cfgSnap.data() : null;
+        adminMembers = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+        const myEmail = String((currentUser && currentUser.email) || '').toLowerCase();
+        const foundMe = adminMembers.find(a => String(a.email || a.id || '').toLowerCase() === myEmail);
+        if (foundMe) {
+          currentAdminProfile = foundMe;
+        } else {
+          // Bootstrap primary Owner profile if admins collection is empty or first login
+          currentAdminProfile = {
+            id: myEmail,
+            email: myEmail,
+            name: (currentUser && currentUser.displayName) || (myEmail ? myEmail.split('@')[0] : 'Owner'),
+            role: 'Owner',
+            permissions: ALL_PERMS.slice()
+          };
+        }
+        applyAdminRoleUI();
+        populateUsageAgentFilter();
 
         renderOverview();
         renderLicenses();
@@ -1159,9 +1364,27 @@
     });
 
     // Render Daily Usage
+    function updateUsageFilterButtons() {
+      if ($('usageTodayBtn')) $('usageTodayBtn').classList.toggle('filter-active', usageFilterMode === 'TODAY');
+      if ($('usageYesterdayBtn')) $('usageYesterdayBtn').classList.toggle('filter-active', usageFilterMode === 'YESTERDAY');
+      if ($('usageAllBtn')) $('usageAllBtn').classList.toggle('filter-active', usageFilterMode === 'ALL');
+    }
+    function populateUsageAgentFilter() {
+      const sel = $('usageAgentFilter');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const seen = new Map();
+      licenses.forEach(l => seen.set(l.id, l.agentLabel || l.id));
+      usageRows.forEach(u => { if (u.licenseKey && !seen.has(u.licenseKey)) seen.set(u.licenseKey, getAgentLabel(u.licenseKey)); });
+      sel.innerHTML = '<option value="ALL">All Agents (Combined)</option>' +
+        Array.from(seen.entries()).map(([k, lbl]) => `<option value="${esc(k)}">${esc(lbl)} (${esc(k)})</option>`).join('');
+      if (prev === 'ALL' || seen.has(prev)) sel.value = prev;
+    }
     function renderUsage() {
       const df = $('usageDateFilter').value;
-      const rows = df ? usageRows.filter(u => u.date === df) : usageRows;
+      const af = $('usageAgentFilter') ? $('usageAgentFilter').value : 'ALL';
+      let rows = df ? usageRows.filter(u => u.date === df) : usageRows;
+      if (af && af !== 'ALL') rows = rows.filter(u => u.licenseKey === af);
       const agents = new Set(rows.map(r => r.licenseKey)).size;
       const lots = rows.reduce((s, r) => s + Number(r.lotsCount || 0), 0);
       const acs = rows.reduce((s, r) => s + Number(r.totalAccounts || 0), 0);
@@ -1206,9 +1429,31 @@
         `;
       }).join('');
     }
-    $('usageDateFilter').addEventListener('change', renderUsage);
-    $('usageTodayBtn').addEventListener('click', () => { $('usageDateFilter').value = todayStr(); renderUsage(); });
-    $('usageAllBtn').addEventListener('click', () => { $('usageDateFilter').value = ''; renderUsage(); });
+    if ($('usageAgentFilter')) $('usageAgentFilter').addEventListener('change', renderUsage);
+    $('usageDateFilter').addEventListener('change', () => {
+      const v = $('usageDateFilter').value;
+      usageFilterMode = !v ? 'ALL' : (v === todayStr() ? 'TODAY' : (v === yesterdayStr() ? 'YESTERDAY' : 'CUSTOM'));
+      updateUsageFilterButtons();
+      renderUsage();
+    });
+    $('usageTodayBtn').addEventListener('click', () => {
+      usageFilterMode = 'TODAY';
+      $('usageDateFilter').value = todayStr();
+      updateUsageFilterButtons();
+      renderUsage();
+    });
+    $('usageYesterdayBtn').addEventListener('click', () => {
+      usageFilterMode = 'YESTERDAY';
+      $('usageDateFilter').value = yesterdayStr();
+      updateUsageFilterButtons();
+      renderUsage();
+    });
+    $('usageAllBtn').addEventListener('click', () => {
+      usageFilterMode = 'ALL';
+      $('usageDateFilter').value = '';
+      updateUsageFilterButtons();
+      renderUsage();
+    });
 
     // Render Diagnostics
     function renderDiagnostics() {
@@ -1239,7 +1484,11 @@
                   Agent: <strong>${esc(getAgentLabel(d.licenseKey))}</strong> (${esc(d.licenseKey)}) ·
                   ${d.createdAt ? new Date(d.createdAt).toLocaleString() : ''}
                   ${d.missingSelectorKey ? `<br>Missing Selector: <code>${esc(d.missingSelectorKey)}</code>` : ''}
-                  ${d.counts ? `<br>Counts: ${esc(JSON.stringify(d.counts))}` : ''}
+                  ${d.counts ? `<div class="diag-stats-row">
+                    ${d.counts.assistantCount != null ? `<span class="diag-stat-chip">Assistant: ${esc(d.counts.assistantCount)} ACs</span>` : ''}
+                    ${d.counts.xlsCount != null ? `<span class="diag-stat-chip">Official XLS: ${esc(d.counts.xlsCount)} ACs</span>` : ''}
+                    ${d.counts.issueCount != null ? `<span class="diag-stat-chip warn">Issues: ${esc(d.counts.issueCount)}</span>` : ''}
+                  </div>` : ''}
                 </div>
               </div>
               <div class="btn-row">
@@ -1327,26 +1576,43 @@
       }
     });
 
-    // Remote Selectors & Broadcast
+    // Remote Selectors & Broadcast (Always Pretty-Printed + Central Lot Limits)
     function renderSelectorsTab() {
+      const rawSel = remoteConfig ? (remoteConfig.selectorsJson || BUILTIN_SELECTORS_SEED) : BUILTIN_SELECTORS_SEED;
+      let parsedObj = BUILTIN_SELECTORS_SEED;
+      try { parsedObj = typeof rawSel === 'string' ? JSON.parse(rawSel) : rawSel; } catch (_e) {}
+      const lim = (parsedObj && parsedObj.adminLimits) || { cashLotLimit: 20000, maxLotsPerSession: 5 };
+      if ($('cfgCashLimit')) $('cfgCashLimit').value = String(lim.cashLotLimit || 20000);
+      if ($('cfgMaxLots')) $('cfgMaxLots').value = String(lim.maxLotsPerSession || 5);
+
       if (remoteConfig) {
         $('cfgVersion').value = remoteConfig.version || '3.1.0';
         $('cfgMinApp').value = remoteConfig.minSupportedVersion || '2.0.0';
         $('cfgApkUrl').value = remoteConfig.latestApkUrl || '';
         $('cfgBroadcast').value = remoteConfig.broadcastNotice || '';
-        $('cfgSelectorsJson').value = typeof remoteConfig.selectorsJson === 'string'
-          ? remoteConfig.selectorsJson
-          : JSON.stringify(remoteConfig.selectorsJson || BUILTIN_SELECTORS_SEED, null, 2);
+        $('cfgSelectorsJson').value = prettyJsonStr(rawSel);
       } else {
         $('cfgVersion').value = '3.1.0';
         $('cfgMinApp').value = '2.0.0';
         $('cfgSelectorsJson').value = JSON.stringify(BUILTIN_SELECTORS_SEED, null, 2);
       }
     }
+    if ($('formatSelectorsJsonBtn')) {
+      $('formatSelectorsJsonBtn').addEventListener('click', () => {
+        try {
+          $('cfgSelectorsJson').value = JSON.stringify(JSON.parse($('cfgSelectorsJson').value), null, 2);
+          showToast('Formatted selectors.json');
+        } catch (err) {
+          showToast('Invalid JSON: ' + err.message);
+        }
+      });
+    }
     $('seedDefaultSelectorsBtn').addEventListener('click', () => {
       $('cfgVersion').value = BUILTIN_SELECTORS_SEED.manifestVersion || '3.1.0';
+      if ($('cfgCashLimit')) $('cfgCashLimit').value = '20000';
+      if ($('cfgMaxLots')) $('cfgMaxLots').value = '5';
       $('cfgSelectorsJson').value = JSON.stringify(BUILTIN_SELECTORS_SEED, null, 2);
-      showToast('Loaded built-in v1.2.4 selectors into editor — tap Push Live to save');
+      showToast('Loaded default v3.1.0 selectors — tap Push Live to save');
     });
     $('quickSeedSelBtn').addEventListener('click', () => switchTab('selectors'));
 
@@ -1359,17 +1625,146 @@
         showToast('Invalid JSON: ' + err.message);
         return;
       }
+      const cashLim = Math.max(1000, parseInt($('cfgCashLimit')?.value || '20000', 10) || 20000);
+      const maxLots = Math.max(1, Math.min(20, parseInt($('cfgMaxLots')?.value || '5', 10) || 5));
+      parsed.adminLimits = Object.assign({}, parsed.adminLimits || {}, {
+        cashLotLimit: cashLim,
+        maxLotsPerSession: maxLots
+      });
+      $('cfgSelectorsJson').value = JSON.stringify(parsed, null, 2);
       await setDoc(doc(db, 'config', 'selectors'), {
         version: $('cfgVersion').value.trim() || parsed.manifestVersion || '3.1.0',
         minSupportedVersion: $('cfgMinApp').value.trim() || '2.0.0',
         latestApkUrl: $('cfgApkUrl').value.trim(),
         broadcastNotice: $('cfgBroadcast').value.trim(),
-        selectorsJson: JSON.stringify(parsed),
+        selectorsJson: JSON.stringify(parsed, null, 2),
         updatedAt: Date.now()
       }, { merge: true });
-      showToast('Pushed live to config/selectors!');
+      showToast('Pushed live to config/selectors (including global lot limits)!');
       await loadAllData();
     });
+
+    // Admin Profile & Owner RBAC Management Modal
+    function renderAdminMembersList() {
+      const host = $('adminMembersList');
+      if (!host) return;
+      if (adminMembers.length === 0) {
+        host.innerHTML = '<div class="meta-line">No extra admins added yet. Save your profile or add a team member above.</div>';
+        return;
+      }
+      const myEmail = String((currentUser && currentUser.email) || '').toLowerCase();
+      host.innerHTML = adminMembers.map(m => {
+        const email = String(m.email || m.id || '').toLowerCase();
+        const isSelf = email === myEmail;
+        const isOwnerRole = String(m.role || '').toLowerCase() === 'owner';
+        const perms = isOwnerRole ? ALL_PERMS : (Array.isArray(m.permissions) ? m.permissions : []);
+        return `
+          <div class="admin-member-card">
+            <div class="entity-top" style="margin-bottom:4px;">
+              <div>
+                <strong>${esc(m.name || email)}</strong>
+                <span class="role-tag ${isOwnerRole ? 'owner' : ''}" style="margin-left:6px;">${esc(m.role || 'Admin')}</span>
+                ${isSelf ? '<span class="pill pill-blue" style="margin-left:4px;">You</span>' : ''}
+                <div class="meta-line">${esc(email)}</div>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="btn small" data-edit-admin="${esc(email)}">Edit Role / Perms</button>
+                ${!isSelf ? `<button type="button" class="btn small danger" data-remove-admin="${esc(email)}">Remove</button>` : ''}
+              </div>
+            </div>
+            <div class="diag-stats-row">
+              ${perms.map(p => `<span class="diag-stat-chip">${esc(PERM_LABELS[p] || p)}</span>`).join('') || '<span class="meta-line">No tab permissions assigned</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminProfileModal() {
+      const prof = currentAdminProfile || { name: 'Owner', role: 'Owner', email: (currentUser && currentUser.email) || '', permissions: ALL_PERMS };
+      const isOwner = String(prof.role || '').toLowerCase() === 'owner';
+      $('profileModalTitle').textContent = `${prof.role || 'Admin'}: ${prof.name || 'Admin'}`;
+      $('profNameInput').value = prof.name || '';
+      $('profRoleEmailBox').textContent = `${prof.role || 'Admin'} · ${prof.email || (currentUser && currentUser.email) || ''}`;
+      const myPerms = isOwner ? ALL_PERMS : (Array.isArray(prof.permissions) ? prof.permissions : []);
+      $('profMyPermsBox').innerHTML = myPerms.map(p => `<span class="diag-stat-chip">${esc(PERM_LABELS[p] || p)}</span>`).join('');
+      $('ownerManageSection').classList.toggle('hidden', !isOwner);
+      if (isOwner) renderAdminMembersList();
+      $('adminProfileModal').classList.remove('hidden');
+    }
+
+    if ($('openAdminProfileBtn')) $('openAdminProfileBtn').addEventListener('click', openAdminProfileModal);
+    if ($('closeProfileModalBtn')) $('closeProfileModalBtn').addEventListener('click', () => $('adminProfileModal').classList.add('hidden'));
+    if ($('adminProfileModal')) $('adminProfileModal').addEventListener('click', (e) => { if (e.target === $('adminProfileModal')) $('adminProfileModal').classList.add('hidden'); });
+
+    if ($('saveOwnProfileBtn')) {
+      $('saveOwnProfileBtn').addEventListener('click', async () => {
+        if (!currentUser || !currentUser.email) return;
+        const email = currentUser.email.toLowerCase();
+        const name = $('profNameInput').value.trim() || email.split('@')[0];
+        const role = (currentAdminProfile && currentAdminProfile.role) || 'Owner';
+        const perms = String(role).toLowerCase() === 'owner' ? ALL_PERMS : ((currentAdminProfile && currentAdminProfile.permissions) || ALL_PERMS);
+        try {
+          await setDoc(doc(db, 'admins', email), { email, name, role, permissions: perms, updatedAt: Date.now() }, { merge: true });
+          showToast('Profile saved!');
+          await loadAllData();
+          openAdminProfileModal();
+        } catch (err) {
+          showToast('Update Firestore rules to enable admins collection (' + (err.code || err.message) + ')');
+        }
+      });
+    }
+
+    if ($('addAdminForm')) {
+      $('addAdminForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = $('newAdmEmail').value.trim().toLowerCase();
+        const name = $('newAdmName').value.trim();
+        const role = $('newAdmRole').value;
+        const perms = role === 'Owner'
+          ? ALL_PERMS.slice()
+          : Array.from($('newAdmPermsGrid').querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+        try {
+          await setDoc(doc(db, 'admins', email), { email, name, role, permissions: perms, updatedAt: Date.now() }, { merge: true });
+          $('newAdmEmail').value = '';
+          $('newAdmName').value = '';
+          showToast(`Saved ${role}: ${name}`);
+          await loadAllData();
+          renderAdminMembersList();
+        } catch (err) {
+          showToast('Firestore write error: ' + (err.code || err.message));
+        }
+      });
+    }
+
+    if ($('adminMembersList')) {
+      $('adminMembersList').addEventListener('click', async (e) => {
+        const editBtn = e.target.closest('[data-edit-admin]');
+        if (editBtn) {
+          const email = editBtn.dataset.editAdmin;
+          const m = adminMembers.find(x => String(x.email || x.id || '').toLowerCase() === email);
+          if (!m) return;
+          $('newAdmEmail').value = email;
+          $('newAdmName').value = m.name || '';
+          $('newAdmRole').value = m.role || 'Admin';
+          const pSet = new Set(Array.isArray(m.permissions) ? m.permissions : []);
+          $('newAdmPermsGrid').querySelectorAll('input[type="checkbox"]').forEach(c => {
+            c.checked = (m.role === 'Owner') || pSet.has(c.value);
+          });
+          $('newAdmName').focus();
+          return;
+        }
+        const remBtn = e.target.closest('[data-remove-admin]');
+        if (remBtn) {
+          const email = remBtn.dataset.removeAdmin;
+          if (!confirm(`Remove admin access for ${email}?`)) return;
+          await deleteDoc(doc(db, 'admins', email));
+          showToast(`Removed admin ${email}`);
+          await loadAllData();
+          renderAdminMembersList();
+        }
+      });
+    }
   </script>
 </body>
 </html>
