@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email != null;
+    }
+
+    function userEmail() {
+      return request.auth.token.email.lower();
+    }
+
+    // Primary Owner email is always authorized (never locked out)
+    function isPrimaryOwner() {
+      return isSignedIn() && userEmail() == "nitinpatel.vu@gmail.com";
+    }
+
+    function isListedOwner() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(userEmail()))
+        && get(/databases/$(database)/documents/admins/$(userEmail())).data.role == "Owner";
+    }
+
+    function isOwner() {
+      return isPrimaryOwner() || isListedOwner();
+    }
+
+    function hasPerm(perm) {
+      return isOwner() || (
+        isSignedIn()
+        && exists(/databases/$(database)/documents/admins/$(userEmail()))
+        && perm in get(/databases/$(database)/documents/admins/$(userEmail())).data.permissions
+      );
+    }
+
+    // Admin team & RBAC profiles
+    match /admins/{email} {
+      allow read: if isOwner() || (isSignedIn() && userEmail() == email);
+      allow create, update, delete: if isOwner();
+    }
+
+    // Remote selectors, global lot limits & dedicated broadcasts
+    match /config/{docId} {
+      allow read: if true;
+      allow write: if hasPerm("selectors") || (docId == "broadcasts" && hasPerm("broadcasts"));
+    }
+
+    // Deterministic hashed login lookup index (no PII, no enumeration)
+    match /authIndex/{contactHash} {
+      allow get: if true;
+      allow list: if isOwner();
+      allow create: if !exists(/databases/$(database)/documents/authIndex/$(contactHash))
+        && request.resource.data.keys().hasOnly(["licenseKey", "dopIdHashes", "type", "createdAt"]);
+      allow update, delete: if isOwner();
+    }
+
+    // Anti-abuse 5-day free trial claims (one per DOP ID & one per device hash)
+    match /trialClaims/{claimHash} {
+      allow get: if true;
+      allow list: if isOwner();
+      allow create: if !exists(/databases/$(database)/documents/trialClaims/$(claimHash))
+        && request.resource.data.keys().hasOnly(["licenseKey", "type", "createdAt"]);
+      allow update, delete: if isOwner();
+    }
+
+    // Licenses: exact-key get, self-trial signup, app PIN/device updates, tiered PIN reset RBAC
+    match /licenses/{licenseKey} {
+      allow get: if true;
+      allow list: if hasPerm("licenses") || hasPerm("overview");
+      allow delete: if isOwner() || hasPerm("licenses");
+
+      allow create: if hasPerm("licenses")
+        || (
+          licenseKey.matches('^DOP-TRIAL-[A-Z0-9]{6}$')
+          && request.resource.data.selfSignup == true
+          && request.resource.data.plan == "TRIAL"
+          && request.resource.data.status == "ACTIVE"
+          && request.resource.data.maxAgentIds == 1
+          && request.resource.data.idPolicy == "SINGLE"
+        );
+
+      allow update: if isOwner()
+        || (
+          hasPerm("licenses")
+          && !request.resource.data.diff(resource.data).affectedKeys().hasAny(["pinHash", "pinSalt", "pinResetApproved"])
+        )
+        || (
+          hasPerm("resetPin")
+          && resource.data.pinResetRequestedAt > 0
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(["pinHash", "pinSalt", "pinResetApproved", "pinResetRequestedAt", "updatedAt"])
+          && request.resource.data.pinResetApproved == true
+          && request.resource.data.pinResetRequestedAt == 0
+        )
+        || (
+          request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(["boundDevices", "allowedAgentIdHashes", "lastSeenAt", "appVersion", "pinResetRequestedAt", "pinHash", "pinSalt", "pinResetApproved"])
+          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(["pinResetApproved"])
+              || request.resource.data.pinResetApproved == false)
+        );
+    }
+
+    // Zero-PII Daily Usage telemetry
+    match /dailyUsage/{docId} {
+      allow read: if hasPerm("usage") || hasPerm("overview");
+      allow create, update: if true;
+      allow delete: if isOwner();
+    }
+
+    // Zero-PII Diagnostics & Mismatch alerts
+    match /diagnostics/{docId} {
+      allow read: if hasPerm("diagnostics") || hasPerm("overview");
+      allow create: if true;
+      allow update, delete: if hasPerm("diagnostics");
+    }
+
+    // Manual UPI Renewal Requests
+    match /paymentRequests/{docId} {
+      allow read: if hasPerm("payments") || hasPerm("overview");
+      allow create: if true;
+      allow update, delete: if hasPerm("payments");
+    }
+  }
+}
