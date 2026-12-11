@@ -485,13 +485,14 @@
           <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
         </div>
         <div class="filter-row">
-          <input type="text" id="licSearch" placeholder="Search by Agent Label, License Key, or Notes..." style="flex:2;min-width:200px;">
+          <input type="text" id="licSearch" placeholder="Search by Name, Key, Email, Mobile, DOP ID, or Notes..." style="flex:2;min-width:200px;">
           <select id="licStatusFilter" style="flex:1;min-width:140px;">
             <option value="ALL">All Statuses</option>
             <option value="ACTIVE">Active</option>
             <option value="TRIAL">Trial</option>
             <option value="EXPIRING">Expiring ≤ 7d</option>
             <option value="EXPIRED">Expired</option>
+            <option value="PIN_RESET">🔑 PIN Reset Requested</option>
             <option value="SUSPENDED">Suspended</option>
           </select>
         </div>
@@ -807,7 +808,9 @@
               <label class="perm-chk"><input type="checkbox" value="usage" checked> Daily Usage</label>
               <label class="perm-chk"><input type="checkbox" value="diagnostics" checked> Diagnostics</label>
               <label class="perm-chk"><input type="checkbox" value="payments"> UPI Approvals</label>
-              <label class="perm-chk"><input type="checkbox" value="selectors"> Selectors &amp; Broadcast</label>
+              <label class="perm-chk"><input type="checkbox" value="broadcasts"> Broadcasts</label>
+              <label class="perm-chk"><input type="checkbox" value="selectors"> Selectors &amp; Config</label>
+              <label class="perm-chk"><input type="checkbox" value="resetPin"> Approve PIN Resets</label>
             </div>
             <div class="btn-row" style="justify-content:flex-end;margin-top:10px;">
               <button type="submit" class="btn teal small">Save Admin Member</button>
@@ -1042,14 +1045,16 @@
     let adminMembers = [];
     let currentAdminProfile = null;
     let usageFilterMode = 'TODAY'; // 'TODAY' | 'YESTERDAY' | 'ALL' | 'CUSTOM'
-    const ALL_PERMS = ['overview', 'licenses', 'usage', 'diagnostics', 'payments', 'broadcasts', 'selectors'];
+    const ALL_PERMS = ['overview', 'licenses', 'usage', 'diagnostics', 'payments', 'broadcasts', 'selectors', 'resetPin'];
     const PERM_LABELS = {
       overview: 'Overview',
       licenses: 'Licenses',
       usage: 'Daily Usage',
       diagnostics: 'Diagnostics',
       payments: 'UPI Approvals',
-      selectors: 'Selectors & Broadcast'
+      broadcasts: 'Broadcasts',
+      selectors: 'Selectors & Config',
+      resetPin: 'Approve PIN Resets'
     };
 
     function esc(s) {
@@ -1285,28 +1290,53 @@
         : `<span style="color:var(--warn);font-weight:700;">⚠ Remote selectors not seeded yet.</span> Tap <strong>Push / Seed Selectors</strong> above to initialize <code>config/selectors</code> in 1 click.`;
     }
 
-    // Render Licenses
+    // Render Licenses (v1.3: Self-Signup Trials + Tiered Reset PIN RBAC)
+    function isCurrentUserOwner() {
+      const em = String((currentUser && currentUser.email) || '').toLowerCase();
+      if (em === 'nitinpatel.vu@gmail.com') return true;
+      return String((currentAdminProfile && currentAdminProfile.role) || '').toLowerCase() === 'owner';
+    }
+    function canCurrentUserResetPin() {
+      if (isCurrentUserOwner()) return true;
+      return Array.isArray(currentAdminProfile && currentAdminProfile.permissions)
+        && currentAdminProfile.permissions.includes('resetPin');
+    }
     function getAgentLabel(licKey) {
       const found = licenses.find(l => l.id === licKey);
-      return found ? (found.agentLabel || licKey) : licKey;
+      return found ? (found.agentLabel || found.agentName || licKey) : licKey;
     }
     function renderLicenses() {
       const q = ($('licSearch').value || '').trim().toLowerCase();
       const stf = $('licStatusFilter').value;
+      const isOwnerNow = isCurrentUserOwner();
+      const hasResetPinPerm = canCurrentUserResetPin();
+
       const list = licenses.filter(l => {
         const dLeft = daysUntil(l.expiresAt);
+        const isTrial = String(l.plan || '').toUpperCase() === 'TRIAL' || l.status === 'TRIAL';
         const effStatus = l.status === 'SUSPENDED' ? 'SUSPENDED' : (dLeft < 0 ? 'EXPIRED' : l.status);
+        const hasPinReq = Number(l.pinResetRequestedAt || 0) > 0;
         if (stf === 'EXPIRING' && !(dLeft >= 0 && dLeft <= 7 && effStatus !== 'SUSPENDED')) return false;
-        else if (stf !== 'ALL' && stf !== 'EXPIRING' && effStatus !== stf) return false;
+        else if (stf === 'TRIAL' && !isTrial) return false;
+        else if (stf === 'PIN_RESET' && !hasPinReq) return false;
+        else if (stf !== 'ALL' && stf !== 'EXPIRING' && stf !== 'TRIAL' && stf !== 'PIN_RESET' && effStatus !== stf) return false;
         if (!q) return true;
         return (l.id || '').toLowerCase().includes(q)
           || (l.agentLabel || '').toLowerCase().includes(q)
+          || (l.agentName || '').toLowerCase().includes(q)
+          || (l.agentEmail || '').toLowerCase().includes(q)
+          || (l.agentMobile || '').toLowerCase().includes(q)
+          || (l.primaryDopId || '').toLowerCase().includes(q)
           || (l.notes || '').toLowerCase().includes(q);
-      }).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      }).sort((a, b) => {
+        const pinDiff = (Number(b.pinResetRequestedAt || 0) > 0 ? 1 : 0) - (Number(a.pinResetRequestedAt || 0) > 0 ? 1 : 0);
+        if (pinDiff !== 0) return pinDiff;
+        return (b.createdAt || 0) - (a.createdAt || 0);
+      });
 
       const host = $('licensesList');
       if (list.length === 0) {
-        host.innerHTML = '<div class="empty-box">No licenses found. Tap <strong>+ Issue New License</strong> to create your first agent key.</div>';
+        host.innerHTML = '<div class="empty-box">No licenses match this filter. Tap <strong>+ Issue New License</strong> to create a key.</div>';
         return;
       }
 
@@ -1314,12 +1344,28 @@
         const dLeft = daysUntil(l.expiresAt);
         const isSusp = l.status === 'SUSPENDED';
         const isExp = !isSusp && dLeft < 0;
-        const pillCls = isSusp || isExp ? 'pill-bad' : (dLeft <= 7 ? 'pill-warn' : 'pill-ok');
-        const stLabel = isSusp ? 'SUSPENDED' : (isExp ? 'EXPIRED' : `${l.status} · ${dLeft}d left`);
+        const isTrial = String(l.plan || '').toUpperCase() === 'TRIAL';
+        const hasPinReq = Number(l.pinResetRequestedAt || 0) > 0;
+        const pinApproved = !!l.pinResetApproved;
+        const pillCls = isSusp || isExp ? 'pill-bad' : (isTrial ? 'pill-blue' : (dLeft <= 7 ? 'pill-warn' : 'pill-ok'));
+        const stLabel = isSusp ? 'SUSPENDED' : (isExp ? 'EXPIRED' : (isTrial ? `TRIAL · ${dLeft}d left` : `${l.status} · ${dLeft}d left`));
         const idsBound = Array.isArray(l.allowedAgentIdHashes) ? l.allowedAgentIdHashes.length : 0;
         const dev = l.boundDevices || {};
+        const displayName = l.agentLabel || l.agentName || 'Unnamed Agent';
+        const resetPinEnabled = isOwnerNow || (hasResetPinPerm && hasPinReq);
+        const resetPinTitle = hasPinReq
+          ? (resetPinEnabled ? 'Approve user Forgot PIN request' : 'Requires Approve PIN Resets permission')
+          : (isOwnerNow ? 'Owner emergency PIN reset (no user request pending)' : 'Disabled until user taps Forgot PIN');
+
+        const contactBits = [];
+        if (l.primaryDopId) contactBits.push(`DOP ID: <strong>${esc(l.primaryDopId)}</strong>`);
+        if (l.agentMobile) contactBits.push(`Mob: ${esc(l.agentMobile)}`);
+        if (l.agentWhatsapp && l.agentWhatsapp !== l.agentMobile) contactBits.push(`WA: ${esc(l.agentWhatsapp)}`);
+        if (l.agentEmail) contactBits.push(esc(l.agentEmail));
+        if (l.authProvider) contactBits.push(`via ${esc(l.authProvider)}`);
+
         return `
-          <div class="entity-card">
+          <div class="entity-card" ${hasPinReq ? 'style="border-left:4px solid #f59e0b;"' : ''}>
             <div class="entity-top">
               <div>
                 <span class="key-chip" data-copy-key="${esc(l.id)}" title="Tap to copy">${esc(l.id)} ❐</span>
@@ -1327,12 +1373,15 @@
                 <span class="pill ${l.idPolicy === 'MULTI' ? 'pill-blue' : 'pill-slate'}" style="margin-left:4px;">
                   ${l.idPolicy === 'MULTI' ? `Multi-ID (max ${l.maxAgentIds || 3})` : 'Single-ID'}
                 </span>
-                <div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(l.agentLabel || 'Unnamed Agent')}</div>
+                ${hasPinReq ? '<span class="pill pill-warn" style="margin-left:4px;">🔑 PIN Reset Requested</span>' : ''}
+                ${!hasPinReq && pinApproved ? '<span class="pill pill-ok" style="margin-left:4px;">✓ PIN Reset Approved</span>' : ''}
+                <div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(displayName)}</div>
                 <div class="meta-line">
                   Plan: <strong>${esc(l.plan || 'MONTHLY')}</strong> · Expires: <strong>${esc(l.expiresAt || '—')}</strong> ·
                   Agent IDs Bound: <strong>${idsBound}/${l.maxAgentIds || 1}</strong> ·
                   Devices: ${dev.androidHash ? '📱✓' : '📱—'} ${dev.pcHash ? '💻✓' : '💻—'}
                   ${l.appVersion ? ` · v${esc(l.appVersion)}` : ''}
+                  ${contactBits.length ? `<br>${contactBits.join(' · ')}` : ''}
                   ${l.notes ? `<br>Note: ${esc(l.notes)}` : ''}
                 </div>
               </div>
@@ -1341,6 +1390,7 @@
                 <button class="btn small" data-ext-days="90" data-lic="${esc(l.id)}">+90d</button>
                 <button class="btn small" data-toggle-policy="${esc(l.id)}">${l.idPolicy === 'MULTI' ? 'Set Single-ID' : 'Set Multi-ID'}</button>
                 <button class="btn small" data-reset-dev="${esc(l.id)}">Reset Devices</button>
+                <button class="btn small ${hasPinReq && resetPinEnabled ? 'teal' : ''}" data-reset-pin="${esc(l.id)}" title="${esc(resetPinTitle)}" ${resetPinEnabled ? '' : 'disabled style="opacity:0.42;cursor:not-allowed;"'}>Reset PIN</button>
                 <button class="btn small" data-edit-lic="${esc(l.id)}">Edit</button>
                 <button class="btn small ${isSusp ? 'teal' : 'danger'}" data-toggle-susp="${esc(l.id)}">${isSusp ? 'Activate' : 'Suspend'}</button>
               </div>
@@ -1359,7 +1409,7 @@
       $('fLicKey').value = existing ? existing.id : genLicenseKey();
       $('fLicKey').disabled = !!existing;
       $('regenKeyBtn').classList.toggle('hidden', !!existing);
-      $('fAgentLabel').value = existing ? (existing.agentLabel || '') : '';
+      $('fAgentLabel').value = existing ? (existing.agentLabel || existing.agentName || '') : '';
       $('fPlan').value = existing ? (existing.plan || 'MONTHLY') : 'MONTHLY';
       $('fStatus').value = existing ? (existing.status || 'ACTIVE') : 'ACTIVE';
       $('fExpiresAt').value = existing ? (existing.expiresAt || addDaysStr(todayStr(), 30)) : addDaysStr(todayStr(), 30);
@@ -1419,7 +1469,11 @@
         const lic = licenses.find(l => l.id === key);
         const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
         const nextExp = addDaysStr(base, days);
-        await updateDoc(doc(db, 'licenses', key), { expiresAt: nextExp, status: 'ACTIVE', updatedAt: Date.now() });
+        const extPatch = { expiresAt: nextExp, status: 'ACTIVE', updatedAt: Date.now() };
+        if (lic && String(lic.plan || '').toUpperCase() === 'TRIAL') {
+          extPatch.plan = days >= 90 ? 'QUARTERLY' : 'MONTHLY';
+        }
+        await updateDoc(doc(db, 'licenses', key), extPatch);
         showToast(`Extended ${key} to ${nextExp}`);
         await loadAllData();
         return;
@@ -1436,6 +1490,36 @@
         });
         showToast(`${key} switched to ${nextPol}-ID`);
         await loadAllData();
+        return;
+      }
+      const resetPinBtn = e.target.closest('[data-reset-pin]');
+      if (resetPinBtn) {
+        if (resetPinBtn.disabled) return;
+        const key = resetPinBtn.dataset.resetPin;
+        const lic = licenses.find(l => l.id === key);
+        const hasPinReq = !!(lic && Number(lic.pinResetRequestedAt || 0) > 0);
+        const isOwnerNow = isCurrentUserOwner();
+        if (!hasPinReq && !isOwnerNow) {
+          showToast('Waiting for user Forgot PIN request.');
+          return;
+        }
+        const promptMsg = hasPinReq
+          ? `Approve PIN reset for ${key}? The agent will set a new 4-digit PIN on next unlock.`
+          : `No Forgot PIN request is pending from ${key}. Proceed with emergency Owner PIN reset?`;
+        if (!confirm(promptMsg)) return;
+        try {
+          await updateDoc(doc(db, 'licenses', key), {
+            pinHash: '',
+            pinSalt: '',
+            pinResetApproved: true,
+            pinResetRequestedAt: 0,
+            updatedAt: Date.now()
+          });
+          showToast(`PIN reset approved for ${key}`);
+          await loadAllData();
+        } catch (err) {
+          showToast('PIN reset denied: ' + (err.code || err.message));
+        }
         return;
       }
       const rstBtn = e.target.closest('[data-reset-dev]');
