@@ -365,6 +365,12 @@
       border: 1px dashed #cbd5e1;
       border-radius: 12px;
     }
+  
+    .bc-check-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .bc-check-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border: 1px solid var(--border); border-radius: 999px; background: #fff; font-size: 12.5px; font-weight: 600; cursor: pointer; user-select: none; }
+    .bc-check-pill input { width: auto; margin: 0; accent-color: var(--primary); }
+    .bc-check-pill:has(input:checked) { border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
+    .bc-agent-box { max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -417,7 +423,8 @@
       <button class="tab-btn" data-tab="usage">Daily Usage</button>
       <button class="tab-btn" data-tab="diagnostics">Diagnostics <span id="diagBadge" class="tab-badge hidden">0</span></button>
       <button class="tab-btn" data-tab="payments">UPI Approvals <span id="payBadge" class="tab-badge hidden">0</span></button>
-      <button class="tab-btn" data-tab="selectors">Selectors &amp; Broadcast</button>
+      <button class="tab-btn" data-tab="broadcasts">Broadcasts <span id="bcBadge" class="tab-badge hidden" style="background:var(--primary);">0</span></button>
+      <button class="tab-btn" data-tab="selectors">Selectors &amp; Config</button>
     </nav>
 
     <main class="container">
@@ -551,12 +558,81 @@
         <div id="paymentsList"></div>
       </section>
 
-      <!-- TAB 6: REMOTE SELECTORS & BROADCAST -->
+      <!-- TAB 6: DEDICATED BROADCASTS CENTER -->
+      <section id="tab-broadcasts" class="tab-pane hidden">
+        <div class="section-head">
+          <div>
+            <h2>Broadcasts &amp; Targeted Notices</h2>
+            <div class="subtitle">Push greetings, tips, FAQs, or beta-support notices live without touching selectors</div>
+          </div>
+          <div class="btn-row">
+            <button id="bcResetFormBtn" class="btn small hidden">Cancel Edit</button>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px;">
+          <h3 id="bcFormHeading" style="font-size:15px;margin-bottom:12px;">Create New Broadcast</h3>
+          <input type="hidden" id="bcEditId" value="">
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <label class="field-label" for="bcCategory">Category</label>
+              <select id="bcCategory">
+                <option value="greeting">🎉 Greeting / General (Overview default)</option>
+                <option value="tip">💡 Suggestion / Pro Tip</option>
+                <option value="faq">❓ Broad Query / FAQ Answer</option>
+                <option value="beta">🧪 Beta Support / Ecosystem Help</option>
+                <option value="alert">⚠️ Important Alert / Maintenance</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="bcTitle">Short Title (Optional)</label>
+              <input type="text" id="bcTitle" placeholder="e.g. Happy New Year / Quick Tip">
+            </div>
+            <div>
+              <label class="field-label" for="bcAudience">Target Audience</label>
+              <select id="bcAudience">
+                <option value="all">All Agents (Global)</option>
+                <option value="selected">Specific Agent(s) / Group</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label" for="bcMessage">Broadcast Message</label>
+            <textarea id="bcMessage" rows="3" placeholder="Write your greeting, suggestion, FAQ answer, or beta feedback request..."></textarea>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label">Where to Show (Page Filter)</label>
+            <div class="bc-check-grid" id="bcPagesGrid">
+              <label class="bc-check-pill"><input type="checkbox" value="overview" checked> Overview / Dashboard</label>
+              <label class="bc-check-pill"><input type="checkbox" value="lots"> Lot Builder</label>
+              <label class="bc-check-pill"><input type="checkbox" value="oldlots"> Old Lots</label>
+              <label class="bc-check-pill"><input type="checkbox" value="ledger"> Customer Ledger</label>
+              <label class="bc-check-pill"><input type="checkbox" value="master"> Master List &amp; SCs</label>
+              <label class="bc-check-pill"><input type="checkbox" value="all" id="bcPageAllChk"> All Pages</label>
+            </div>
+          </div>
+
+          <div id="bcTargetAgentsWrap" class="hidden" style="margin-bottom:12px;">
+            <label class="field-label">Select Agent(s) / Group</label>
+            <div id="bcTargetAgentsList" class="bc-agent-box"></div>
+          </div>
+
+          <div class="btn-row" style="justify-content:flex-end;">
+            <button id="bcPushBtn" class="btn primary">📢 Push Broadcast Live</button>
+          </div>
+        </div>
+
+        <div id="broadcastsList"></div>
+      </section>
+
+      <!-- TAB 7: REMOTE SELECTORS & GLOBAL CONFIG -->
       <section id="tab-selectors" class="tab-pane hidden">
         <div class="section-head">
           <div>
-            <h2>Remote Selectors &amp; Broadcast</h2>
-            <div class="subtitle">Push portal fixes or announcements live to all Android &amp; Edge apps</div>
+            <h2>Remote Selectors &amp; Global Config</h2>
+            <div class="subtitle">Push portal selector fixes, APK URL, and global lot limits live to all apps</div>
           </div>
           <div class="btn-row">
             <button id="formatSelectorsJsonBtn" class="btn small">{ } Format JSON</button>
@@ -588,10 +664,6 @@
             <div>
               <label class="field-label" for="cfgMaxLots">Global Max Lots Per Session</label>
               <input type="number" id="cfgMaxLots" min="1" max="20" step="1" placeholder="5">
-            </div>
-            <div>
-              <label class="field-label" for="cfgBroadcast">Broadcast Banner Notice (Blank to hide)</label>
-              <input type="text" id="cfgBroadcast" placeholder="e.g. DOP portal maintenance today 2-3 PM">
             </div>
           </div>
           <div>
@@ -964,12 +1036,13 @@
     let diagnostics = [];
     let payments = [];
     let remoteConfig = null;
+    let remoteBroadcasts = [];
     let editingLicKey = null;
     let currentUser = null;
     let adminMembers = [];
     let currentAdminProfile = null;
     let usageFilterMode = 'TODAY'; // 'TODAY' | 'YESTERDAY' | 'ALL' | 'CUSTOM'
-    const ALL_PERMS = ['overview', 'licenses', 'usage', 'diagnostics', 'payments', 'selectors'];
+    const ALL_PERMS = ['overview', 'licenses', 'usage', 'diagnostics', 'payments', 'broadcasts', 'selectors'];
     const PERM_LABELS = {
       overview: 'Overview',
       licenses: 'Licenses',
@@ -1105,12 +1178,13 @@
 
     async function loadAllData() {
       try {
-        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap, admSnap] = await Promise.all([
+        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap, bcSnap, admSnap] = await Promise.all([
           getDocs(collection(db, 'licenses')),
           getDocs(query(collection(db, 'dailyUsage'), orderBy('date', 'desc'), limit(200))).catch(() => getDocs(collection(db, 'dailyUsage'))),
           getDocs(query(collection(db, 'diagnostics'), orderBy('createdAt', 'desc'), limit(150))).catch(() => getDocs(collection(db, 'diagnostics'))),
           getDocs(query(collection(db, 'paymentRequests'), orderBy('submittedAt', 'desc'), limit(100))).catch(() => getDocs(collection(db, 'paymentRequests'))),
           getDoc(doc(db, 'config', 'selectors')),
+          getDoc(doc(db, 'config', 'broadcasts')).catch(() => ({ exists: () => false })),
           getDocs(collection(db, 'admins')).catch(() => ({ docs: [] }))
         ]);
         licenses = licSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1118,6 +1192,18 @@
         diagnostics = diagSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
         remoteConfig = cfgSnap.exists() ? cfgSnap.data() : null;
+        remoteBroadcasts = [];
+        if (bcSnap && bcSnap.exists()) {
+          const bd = bcSnap.data() || {};
+          if (typeof bd.itemsJson === 'string') {
+            try {
+              const parsed = JSON.parse(bd.itemsJson);
+              if (Array.isArray(parsed)) remoteBroadcasts = parsed;
+            } catch (_e) {}
+          } else if (Array.isArray(bd.items)) {
+            remoteBroadcasts = bd.items;
+          }
+        }
         adminMembers = admSnap.docs.map(d => ({ id: d.id, ...d.data() }));
 
         const myEmail = String((currentUser && currentUser.email) || '').toLowerCase();
@@ -1142,6 +1228,7 @@
         renderUsage();
         renderDiagnostics();
         renderPayments();
+        renderBroadcastsTab();
         renderSelectorsTab();
       } catch (err) {
         console.error(err);
@@ -1179,8 +1266,22 @@
       $('payBadge').textContent = String(pendPay);
       $('payBadge').classList.toggle('hidden', pendPay === 0);
 
+      const activeBcCount = remoteBroadcasts.filter(b => b && b.active !== false).length;
+      if ($('bcBadge')) {
+        $('bcBadge').textContent = String(activeBcCount);
+        $('bcBadge').classList.toggle('hidden', activeBcCount === 0);
+      }
+      let limTxt = 'Cash Limit: ₹20,000 · Max Lots: 5';
+      if (remoteConfig && remoteConfig.selectorsJson) {
+        try {
+          const p = typeof remoteConfig.selectorsJson === 'string' ? JSON.parse(remoteConfig.selectorsJson) : remoteConfig.selectorsJson;
+          if (p && p.adminLimits) {
+            limTxt = `Cash Limit: ${formatINR(p.adminLimits.cashLotLimit || 20000)} · Max Lots: ${p.adminLimits.maxLotsPerSession || 5}`;
+          }
+        } catch (_e) {}
+      }
       $('overviewStatusBox').innerHTML = remoteConfig
-        ? `Remote <code>config/selectors</code> is <strong>LIVE</strong> (v${esc(remoteConfig.version || '3.1.0')}) · ${licenses.length} total license(s) issued · ${remoteConfig.broadcastNotice ? 'Broadcast active: "' + esc(remoteConfig.broadcastNotice) + '"' : 'No broadcast notice active.'}`
+        ? `Remote <code>config/selectors</code> is <strong>LIVE</strong> (v${esc(remoteConfig.version || '3.1.0')}) · <strong>${limTxt}</strong> · ${licenses.length} license(s) · <strong>${activeBcCount}</strong> active broadcast(s)`
         : `<span style="color:var(--warn);font-weight:700;">⚠ Remote selectors not seeded yet.</span> Tap <strong>Push / Seed Selectors</strong> above to initialize <code>config/selectors</code> in 1 click.`;
     }
 
@@ -1576,6 +1677,231 @@
       }
     });
 
+
+    // =========================================================================
+    // DEDICATED BROADCASTS CENTER (config/broadcasts — Decoupled from Selectors)
+    // =========================================================================
+    const BC_CAT_LABELS = {
+      greeting: '🎉 Greeting / General',
+      tip: '💡 Suggestion / Tip',
+      faq: '❓ FAQ / Query',
+      beta: '🧪 Beta Support',
+      alert: '⚠️ Important Alert'
+    };
+    const BC_PAGE_LABELS = {
+      overview: 'Overview',
+      lots: 'Lot Builder',
+      oldlots: 'Old Lots',
+      ledger: 'Ledger',
+      master: 'Master List',
+      all: 'All Pages'
+    };
+
+    function populateBroadcastAgentsPicker(selectedKeys) {
+      const box = $('bcTargetAgentsList');
+      if (!box) return;
+      const selSet = new Set((selectedKeys || []).map(k => String(k).toUpperCase()));
+      if (!licenses || licenses.length === 0) {
+        box.innerHTML = '<span class="meta-line">No agent licenses issued yet.</span>';
+        return;
+      }
+      box.innerHTML = licenses.map(l => {
+        const key = String(l.id || '').toUpperCase();
+        const checked = selSet.has(key) ? 'checked' : '';
+        return `
+          <label class="bc-check-pill">
+            <input type="checkbox" value="${esc(key)}" ${checked}>
+            <span>${esc(l.agentLabel || 'Agent')} <code style="font-size:11px;opacity:.75;">(${esc(key)})</code></span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function resetBroadcastForm() {
+      if ($('bcEditId')) $('bcEditId').value = '';
+      if ($('bcFormHeading')) $('bcFormHeading').textContent = 'Create New Broadcast';
+      if ($('bcCategory')) $('bcCategory').value = 'greeting';
+      if ($('bcTitle')) $('bcTitle').value = '';
+      if ($('bcMessage')) $('bcMessage').value = '';
+      if ($('bcAudience')) $('bcAudience').value = 'all';
+      if ($('bcTargetAgentsWrap')) $('bcTargetAgentsWrap').classList.add('hidden');
+      if ($('bcResetFormBtn')) $('bcResetFormBtn').classList.add('hidden');
+      if ($('bcPushBtn')) $('bcPushBtn').textContent = '📢 Push Broadcast Live';
+      document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
+        cb.checked = (cb.value === 'overview');
+      });
+      populateBroadcastAgentsPicker([]);
+    }
+
+    if ($('bcCategory')) {
+      $('bcCategory').addEventListener('change', () => {
+        if ($('bcCategory').value === 'greeting') {
+          document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
+            cb.checked = (cb.value === 'overview');
+          });
+        }
+      });
+    }
+    if ($('bcAudience')) {
+      $('bcAudience').addEventListener('change', () => {
+        const isSel = $('bcAudience').value === 'selected';
+        $('bcTargetAgentsWrap').classList.toggle('hidden', !isSel);
+        if (isSel) populateBroadcastAgentsPicker([]);
+      });
+    }
+    if ($('bcPageAllChk')) {
+      $('bcPageAllChk').addEventListener('change', () => {
+        if ($('bcPageAllChk').checked) {
+          document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
+            if (cb.value !== 'all') cb.checked = false;
+          });
+        }
+      });
+    }
+    document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
+      if (cb.value !== 'all') {
+        cb.addEventListener('change', () => {
+          if (cb.checked && $('bcPageAllChk')) $('bcPageAllChk').checked = false;
+        });
+      }
+    });
+    if ($('bcResetFormBtn')) $('bcResetFormBtn').addEventListener('click', resetBroadcastForm);
+
+    async function saveBroadcastsToFirestore(items) {
+      await setDoc(doc(db, 'config', 'broadcasts'), {
+        itemsJson: JSON.stringify(items),
+        updatedAt: Date.now()
+      }, { merge: true });
+    }
+
+    function renderBroadcastsTab() {
+      populateBroadcastAgentsPicker([]);
+      const host = $('broadcastsList');
+      if (!host) return;
+      if (!remoteBroadcasts || remoteBroadcasts.length === 0) {
+        host.innerHTML = '<div class="empty-box">No broadcasts created yet. Use the form above to publish a greeting, tip, FAQ, or targeted notice.</div>';
+        return;
+      }
+      const sorted = remoteBroadcasts.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      host.innerHTML = sorted.map(b => {
+        const isAct = b.active !== false;
+        const catLabel = BC_CAT_LABELS[b.category] || BC_CAT_LABELS.greeting;
+        const pages = Array.isArray(b.pages) && b.pages.length > 0 ? b.pages : ['overview'];
+        const pageChips = pages.map(p => `<span class="pill pill-slate">${esc(BC_PAGE_LABELS[p] || p)}</span>`).join(' ');
+        const audLabel = b.audience === 'selected'
+          ? `Targeted: ${(b.targetLicenseKeys || []).map(k => getAgentLabel(k)).join(', ') || 'None'}`
+          : 'All Agents';
+        return `
+          <div class="entity-card" style="${isAct ? '' : 'opacity:0.65;'}">
+            <div class="entity-top">
+              <div>
+                <span class="pill ${isAct ? 'pill-ok' : 'pill-slate'}">${isAct ? 'LIVE' : 'PAUSED'}</span>
+                <span class="pill pill-blue" style="margin-left:4px;">${esc(catLabel)}</span>
+                <span class="pill ${b.audience === 'selected' ? 'pill-warn' : 'pill-slate'}" style="margin-left:4px;">${esc(audLabel)}</span>
+                ${b.title ? `<div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(b.title)}</div>` : ''}
+                <div style="margin-top:4px;font-size:13.5px;color:var(--text);">${esc(b.message || '')}</div>
+                <div class="meta-line" style="margin-top:6px;">Pages: ${pageChips} · ${b.createdAt ? new Date(b.createdAt).toLocaleString() : ''}</div>
+              </div>
+              <div class="btn-row">
+                <button class="btn small" data-bc-toggle="${esc(b.id)}">${isAct ? 'Pause' : 'Activate'}</button>
+                <button class="btn small" data-bc-edit="${esc(b.id)}">Edit</button>
+                <button class="btn small danger" data-bc-del="${esc(b.id)}">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if ($('bcPushBtn')) {
+      $('bcPushBtn').addEventListener('click', async () => {
+        const msg = ($('bcMessage').value || '').trim();
+        if (!msg) { showToast('Please enter a broadcast message.'); return; }
+        const category = $('bcCategory').value || 'greeting';
+        const title = ($('bcTitle').value || '').trim();
+        const audience = $('bcAudience').value || 'all';
+        let pages = Array.from(document.querySelectorAll('#bcPagesGrid input[type="checkbox"]:checked')).map(cb => cb.value);
+        if (pages.length === 0) pages = ['overview'];
+        if (pages.includes('all')) pages = ['all'];
+        let targetLicenseKeys = [];
+        if (audience === 'selected') {
+          targetLicenseKeys = Array.from(document.querySelectorAll('#bcTargetAgentsList input[type="checkbox"]:checked')).map(cb => cb.value);
+          if (targetLicenseKeys.length === 0) {
+            showToast('Select at least one agent for a targeted broadcast.');
+            return;
+          }
+        }
+        const editId = ($('bcEditId').value || '').trim();
+        const nextList = remoteBroadcasts.slice();
+        if (editId) {
+          const idx = nextList.findIndex(b => b.id === editId);
+          if (idx >= 0) {
+            nextList[idx] = { ...nextList[idx], category, title, message: msg, pages, audience, targetLicenseKeys, updatedAt: Date.now() };
+          }
+        } else {
+          nextList.push({
+            id: 'bc_' + Date.now(),
+            active: true,
+            category,
+            title,
+            message: msg,
+            pages,
+            audience,
+            targetLicenseKeys,
+            createdAt: Date.now()
+          });
+        }
+        await saveBroadcastsToFirestore(nextList);
+        resetBroadcastForm();
+        showToast(editId ? 'Broadcast updated live!' : 'Broadcast pushed live to agents!');
+        await loadAllData();
+      });
+    }
+
+    if ($('broadcastsList')) {
+      $('broadcastsList').addEventListener('click', async (e) => {
+        const togBtn = e.target.closest('[data-bc-toggle]');
+        if (togBtn) {
+          const id = togBtn.dataset.bcToggle;
+          const next = remoteBroadcasts.map(b => b.id === id ? { ...b, active: b.active === false } : b);
+          await saveBroadcastsToFirestore(next);
+          showToast('Broadcast status updated');
+          await loadAllData();
+          return;
+        }
+        const editBtn = e.target.closest('[data-bc-edit]');
+        if (editBtn) {
+          const b = remoteBroadcasts.find(x => x.id === editBtn.dataset.bcEdit);
+          if (!b) return;
+          $('bcEditId').value = b.id;
+          $('bcFormHeading').textContent = 'Edit Broadcast';
+          $('bcCategory').value = b.category || 'greeting';
+          $('bcTitle').value = b.title || '';
+          $('bcMessage').value = b.message || '';
+          $('bcAudience').value = b.audience || 'all';
+          const pages = Array.isArray(b.pages) ? b.pages : ['overview'];
+          document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
+            cb.checked = pages.includes(cb.value);
+          });
+          const isSel = b.audience === 'selected';
+          $('bcTargetAgentsWrap').classList.toggle('hidden', !isSel);
+          populateBroadcastAgentsPicker(b.targetLicenseKeys || []);
+          $('bcResetFormBtn').classList.remove('hidden');
+          $('bcPushBtn').textContent = 'Save Broadcast Changes';
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+          return;
+        }
+        const delBtn = e.target.closest('[data-bc-del]');
+        if (delBtn) {
+          if (!confirm('Delete this broadcast permanently?')) return;
+          const next = remoteBroadcasts.filter(b => b.id !== delBtn.dataset.bcDel);
+          await saveBroadcastsToFirestore(next);
+          showToast('Broadcast deleted');
+          await loadAllData();
+        }
+      });
+    }
+
     // Remote Selectors & Broadcast (Always Pretty-Printed + Central Lot Limits)
     function renderSelectorsTab() {
       const rawSel = remoteConfig ? (remoteConfig.selectorsJson || BUILTIN_SELECTORS_SEED) : BUILTIN_SELECTORS_SEED;
@@ -1589,7 +1915,6 @@
         $('cfgVersion').value = remoteConfig.version || '3.1.0';
         $('cfgMinApp').value = remoteConfig.minSupportedVersion || '2.0.0';
         $('cfgApkUrl').value = remoteConfig.latestApkUrl || '';
-        $('cfgBroadcast').value = remoteConfig.broadcastNotice || '';
         $('cfgSelectorsJson').value = prettyJsonStr(rawSel);
       } else {
         $('cfgVersion').value = '3.1.0';
@@ -1636,7 +1961,6 @@
         version: $('cfgVersion').value.trim() || parsed.manifestVersion || '3.1.0',
         minSupportedVersion: $('cfgMinApp').value.trim() || '2.0.0',
         latestApkUrl: $('cfgApkUrl').value.trim(),
-        broadcastNotice: $('cfgBroadcast').value.trim(),
         selectorsJson: JSON.stringify(parsed, null, 2),
         updatedAt: Date.now()
       }, { merge: true });
