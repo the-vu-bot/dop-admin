@@ -1290,7 +1290,7 @@
         : `<span style="color:var(--warn);font-weight:700;">⚠ Remote selectors not seeded yet.</span> Tap <strong>Push / Seed Selectors</strong> above to initialize <code>config/selectors</code> in 1 click.`;
     }
 
-    // Render Licenses (v1.3: Self-Signup Trials + Tiered Reset PIN RBAC)
+    // Render Licenses (v1.3.1: Self-Signup Trials + Tiered Reset PIN RBAC)
     function isCurrentUserOwner() {
       const em = String((currentUser && currentUser.email) || '').toLowerCase();
       if (em === 'nitinpatel.vu@gmail.com') return true;
@@ -1658,11 +1658,11 @@
       host.innerHTML = rows.map(d => {
         const isOpen = (d.status || 'OPEN') === 'OPEN';
         return `
-          <div class="entity-card">
+          <div class="entity-card" style="${isOpen ? '' : 'opacity:0.56;background:#f8fafc;'}">
             <div class="entity-top">
               <div>
                 <span class="pill ${d.type === 'SELECTOR_DRIFT' ? 'pill-warn' : 'pill-bad'}">${esc(d.type || 'ALERT')}</span>
-                <span class="pill ${isOpen ? 'pill-bad' : 'pill-ok'}" style="margin-left:4px;">${isOpen ? 'OPEN' : 'RESOLVED'}</span>
+                <span class="pill ${isOpen ? 'pill-bad' : 'pill-ok'}" style="margin-left:4px;">${isOpen ? 'OPEN' : '✓ RESOLVED'}</span>
                 <span class="pill pill-slate" style="margin-left:4px;">${esc(d.platform || 'ANDROID')} v${esc(d.appVersion || '?')}</span>
                 <div style="font-weight:700;margin-top:6px;">${esc(d.summary || 'Diagnostic alert')}</div>
                 <div class="meta-line">
@@ -1692,8 +1692,38 @@
     $('diagnosticsList').addEventListener('click', async (e) => {
       const tBtn = e.target.closest('[data-diag-toggle]');
       if (tBtn) {
-        await updateDoc(doc(db, 'diagnostics', tBtn.dataset.diagToggle), { status: tBtn.dataset.next });
-        showToast('Alert updated');
+        const diagId = tBtn.dataset.diagToggle;
+        const nextStatus = tBtn.dataset.next;
+        const diagObj = diagnostics.find(d => d.id === diagId);
+        await updateDoc(doc(db, 'diagnostics', diagId), {
+          status: nextStatus,
+          resolvedAt: nextStatus === 'RESOLVED' ? Date.now() : null
+        });
+        if (nextStatus === 'RESOLVED' && diagObj && diagObj.licenseKey) {
+          try {
+            const bcId = 'diag_res_' + diagId;
+            const targetKey = String(diagObj.licenseKey).trim().toUpperCase();
+            const shortSummary = String(diagObj.summary || 'Your reported mismatch/error').slice(0, 120);
+            const nextBroadcasts = (remoteBroadcasts || []).filter(b => b && b.id !== bcId);
+            nextBroadcasts.unshift({
+              id: bcId,
+              category: 'tip',
+              title: 'Problem Resolved',
+              message: `Admin resolved your reported issue (${shortSummary}). Please refresh/re-check your lot if needed.`,
+              audience: 'selected',
+              targetLicenseKeys: [targetKey],
+              pages: ['overview', 'oldlots'],
+              active: true,
+              createdAt: Date.now()
+            });
+            await saveBroadcastsToFirestore(nextBroadcasts);
+            showToast('Marked Resolved (faded) & notified customer!');
+          } catch (bcErr) {
+            showToast('Marked Resolved (notice push skipped: ' + (bcErr.message || 'error') + ')');
+          }
+        } else {
+          showToast('Alert updated');
+        }
         await loadAllData();
         return;
       }
