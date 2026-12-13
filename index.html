@@ -371,6 +371,168 @@
     .bc-check-pill input { width: auto; margin: 0; accent-color: var(--primary); }
     .bc-check-pill:has(input:checked) { border-color: #93c5fd; background: #eff6ff; color: var(--primary); }
     .bc-agent-box { max-height: 170px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #f8fafc; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+
+    /* v1.3.3 Notification Bell & Drawer */
+    .notif-bell-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .notif-bell-btn:hover { background: #eff6ff; border-color: #93c5fd; }
+    .notif-bell-btn.topbar-bell {
+      background: #1e293b;
+      color: #fff;
+      border-color: #334155;
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+    .notif-bell-btn.topbar-bell:hover { background: #334155; }
+    .notif-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 19px;
+      height: 19px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: #dc2626;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .notif-bell-btn.has-alerts { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .notif-bell-btn.topbar-bell.has-alerts { border-color: #f87171; background: #7f1d1d; color: #fff; }
+    .notif-filter-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .notif-filter-pill {
+      padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border);
+      background: #f8fafc; font-size: 12px; font-weight: 600; cursor: pointer; color: var(--mute);
+    }
+    .notif-filter-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .notif-card {
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 11px 13px;
+      margin-bottom: 9px;
+      background: #fff;
+      transition: background 0.14s, border-color 0.14s;
+    }
+    .notif-card:hover { background: #f8fafc; }
+    .notif-card.type-upi { border-left-color: #0d9488; }
+    .notif-card.type-pin { border-left-color: #f59e0b; }
+    .notif-card.type-diag { border-left-color: #dc2626; }
+    .notif-card.type-exp { border-left-color: #7c3aed; }
+    .notif-card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; cursor: pointer; }
+    .notif-card-title { font-weight: 700; font-size: 13.5px; color: var(--text); margin-top: 4px; }
+    .notif-card-meta { font-size: 12px; color: var(--mute); margin-top: 2px; line-height: 1.45; }
+    .notif-card-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+    /* v1.3.3 Rich Broadcast Composer & Live Preview */
+    .bc-vis-row {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      padding: 8px 11px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    .bc-vis-title { font-size: 11.5px; font-weight: 700; color: var(--mute); text-transform: uppercase; letter-spacing: 0.4px; margin-right: 4px; }
+    .bc-toolbar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      padding: 7px 9px; border: 1px solid var(--border); border-bottom: none;
+      border-radius: 9px 9px 0 0; background: #f8fafc;
+    }
+    .bc-tb-btn {
+      padding: 4px 9px; border-radius: 6px; border: 1px solid #cbd5e1;
+      background: #fff; font-size: 12.5px; font-weight: 700; cursor: pointer; color: var(--text);
+    }
+    .bc-tb-btn:hover { background: #e2e8f0; }
+    .bc-tb-sep { width: 1px; height: 20px; background: #cbd5e1; margin: 0 2px; }
+    .bc-swatch {
+      width: 20px; height: 20px; border-radius: 50%; border: 2px solid #cbd5e1;
+      cursor: pointer; padding: 0; flex-shrink: 0;
+    }
+    .bc-swatch:hover { transform: scale(1.12); border-color: #0f172a; }
+    .bc-rich-editor {
+      min-height: 86px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 0 0 9px 9px;
+      background: #fff;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text);
+      outline: none;
+    }
+    .bc-rich-editor:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(37,99,235,0.12); }
+    .bc-rich-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    /* Broadcast Banner Preview (matches PC & Android v2.4.3 exact styling) */
+    .bc-preview-wrap {
+      border-radius: 12px;
+      padding: 13px 15px;
+      color: #fff;
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, #1d4ed8, #2563eb);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    }
+    .bc-preview-wrap.cat-tip { background: linear-gradient(135deg, #0f766e, #0d9488); }
+    .bc-preview-wrap.cat-faq { background: linear-gradient(135deg, #4338ca, #6366f1); }
+    .bc-preview-wrap.cat-beta { background: linear-gradient(135deg, #6d28d9, #7c3aed); }
+    .bc-preview-wrap.cat-alert { background: linear-gradient(135deg, #b91c1c, #dc2626); }
+    .bc-prev-cap-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+    .bc-prev-capsule {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800;
+      letter-spacing: 0.4px; text-transform: uppercase;
+    }
+    .bc-cap-greeting { background: #dbeafe; color: #1e40af; }
+    .bc-cap-tip { background: #ccfbf1; color: #115e59; }
+    .bc-cap-faq { background: #e0e7ff; color: #3730a3; }
+    .bc-cap-beta { background: #ede9fe; color: #5b21b6; }
+    .bc-cap-alert { background: #fee2e2; color: #991b1b; }
+    .bc-cap-personal { background: #fef08a; color: #854d0e; }
+    .bc-prev-title { font-size: 16.5px; font-weight: 800; line-height: 1.28; margin-bottom: 4px; }
+    .bc-title-greeting { color: #fef08a; }
+    .bc-title-tip { color: #bbf7d0; }
+    .bc-title-faq { color: #e0e7ff; }
+    .bc-title-beta { color: #f5d0fe; }
+    .bc-title-alert { color: #fecaca; }
+    .bc-prev-body { font-size: 13.5px; line-height: 1.5; color: rgba(255,255,255,0.95); }
+
+    /* Telemetry box in Customer/License Modal */
+    .lic-telemetry-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .lic-telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 6px 12px;
+      margin-top: 6px;
+    }
+    .lic-tel-item span { display: block; font-size: 11px; color: var(--mute); font-weight: 600; }
+    .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
   </style>
 </head>
 <body>
@@ -403,7 +565,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.3.3</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -412,6 +574,7 @@
         </div>
       </div>
       <div class="btn-row">
+        <button id="topNotifBellBtn" type="button" class="notif-bell-btn topbar-bell" title="Actionable Notices & Alerts">🔔 <span id="topNotifCount" class="notif-badge hidden">0</span></button>
         <button id="refreshAllBtn" class="btn small" style="background:#1e293b;color:#fff;border-color:#334155;">↻ Refresh</button>
         <button id="logoutBtn" class="btn small" style="background:#334155;color:#fff;border-color:#475569;">Logout</button>
       </div>
@@ -430,6 +593,10 @@
     <main class="container">
 
       <!-- TAB 1: OVERVIEW -->
+      <div id="adminNetBanner" class="hidden" style="background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;padding:10px 14px;border-radius:10px;margin:0 0 12px;display:none;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:600;">
+        <span id="adminNetBannerText">⚠ Offline or Firestore unreachable — live data could not be loaded.</span>
+        <button type="button" id="adminNetRetryBtn" class="btn small primary">↻ Retry Now</button>
+      </div>
       <section id="tab-overview" class="tab-pane">
         <div class="section-head">
           <div>
@@ -485,6 +652,7 @@
           <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
         </div>
         <div class="filter-row">
+          <button id="licNotifBellBtn" type="button" class="notif-bell-btn" title="Open All Notices & Quick Actions">🔔 <span id="licNotifCount" class="notif-badge hidden">0</span></button>
           <input type="text" id="licSearch" placeholder="Search by Name, Key, Email, Mobile, DOP ID, or Notes..." style="flex:2;min-width:200px;">
           <select id="licStatusFilter" style="flex:1;min-width:140px;">
             <option value="ALL">All Statuses</option>
@@ -598,9 +766,46 @@
             </div>
           </div>
 
+          <div class="bc-vis-row">
+            <span class="bc-vis-title">Display Options:</span>
+            <label class="bc-check-pill"><input type="checkbox" id="bcShowCategory" checked> Show Category Tag</label>
+            <label class="bc-check-pill"><input type="checkbox" id="bcShowTitle" checked> Show Title</label>
+            <label class="bc-check-pill"><input type="checkbox" id="bcShowBody" checked> Show Body Text</label>
+          </div>
+
           <div style="margin-bottom:12px;">
-            <label class="field-label" for="bcMessage">Broadcast Message</label>
-            <textarea id="bcMessage" rows="3" placeholder="Write your greeting, suggestion, FAQ answer, or beta feedback request..."></textarea>
+            <label class="field-label">Broadcast Message (Rich Editor)</label>
+            <div class="bc-toolbar" id="bcToolbar">
+              <button type="button" class="bc-tb-btn" data-bc-cmd="bold" title="Bold selected text"><b>B</b></button>
+              <button type="button" class="bc-tb-btn" data-bc-cmd="italic" title="Italic selected text"><i>I</i></button>
+              <button type="button" class="bc-tb-btn" data-bc-cmd="underline" title="Underline selected text"><u>U</u></button>
+              <span class="bc-tb-sep"></span>
+              <span style="font-size:11.5px;color:var(--mute);font-weight:600;">Text Color:</span>
+              <button type="button" class="bc-swatch" data-bc-fg="#ffffff" style="background:#ffffff;" title="White (Selected text)"></button>
+              <button type="button" class="bc-swatch" data-bc-fg="#fde047" style="background:#fde047;" title="Gold / Yellow (Selected text)"></button>
+              <button type="button" class="bc-swatch" data-bc-fg="#86efac" style="background:#86efac;" title="Mint Green (Selected text)"></button>
+              <button type="button" class="bc-swatch" data-bc-fg="#7dd3fc" style="background:#7dd3fc;" title="Sky Blue (Selected text)"></button>
+              <button type="button" class="bc-swatch" data-bc-fg="#fca5a5" style="background:#fca5a5;" title="Coral Red (Selected text)"></button>
+              <button type="button" class="bc-swatch" data-bc-fg="#0f172a" style="background:#0f172a;" title="Dark Ink (Selected text)"></button>
+              <span class="bc-tb-sep"></span>
+              <label style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);font-weight:600;">
+                Overall Body:
+                <select id="bcBodyColor" style="width:auto;padding:3px 7px;font-size:12px;">
+                  <option value="">Default White</option>
+                  <option value="#fef08a">Warm Gold</option>
+                  <option value="#dcfce7">Soft Mint</option>
+                  <option value="#e0f2fe">Soft Sky</option>
+                  <option value="#fee2e2">Soft Coral</option>
+                </select>
+              </label>
+              <button type="button" class="bc-tb-btn" id="bcClearFmtBtn" title="Clear formatting" style="margin-left:auto;font-weight:600;">Clear</button>
+            </div>
+            <div id="bcMessageEditor" class="bc-rich-editor" contenteditable="true" data-placeholder="Write your greeting, suggestion, FAQ answer, or beta feedback request... Select any text above to Bold, Italic, or color-code it."></div>
+          </div>
+
+          <div style="margin-bottom:12px;">
+            <label class="field-label">Live Banner Preview (As Agents See It)</label>
+            <div id="bcLivePreview" class="bc-preview-wrap cat-greeting"></div>
           </div>
 
           <div style="margin-bottom:12px;">
@@ -677,13 +882,14 @@
     </main>
   </div>
 
-  <!-- ISSUE / EDIT LICENSE MODAL -->
+  <!-- ISSUE / EDIT LICENSE MODAL (v1.3.3: Includes Signup & Telemetry Details) -->
   <div id="licModal" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:580px;">
       <div class="modal-head">
         <h3 id="licModalTitle">Issue New License</h3>
         <button id="closeLicModalBtn" class="btn small">×</button>
       </div>
+      <div id="licTelemetryBox" class="lic-telemetry-box hidden"></div>
       <form id="licForm">
         <div class="form-grid" style="margin-bottom:10px;">
           <div>
@@ -700,9 +906,29 @@
         </div>
         <div class="form-grid" style="margin-bottom:10px;">
           <div>
+            <label class="field-label" for="fPrimaryDopId">Primary DOP Agent ID</label>
+            <input type="text" id="fPrimaryDopId" placeholder="e.g. DOP.MI..." style="font-family:ui-monospace,monospace;">
+          </div>
+          <div>
+            <label class="field-label" for="fAgentEmail">Signup Email</label>
+            <input type="email" id="fAgentEmail" placeholder="agent@example.com">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
+            <label class="field-label" for="fAgentMobile">Mobile Number</label>
+            <input type="text" id="fAgentMobile" placeholder="10-digit mobile">
+          </div>
+          <div>
+            <label class="field-label" for="fAgentWhatsapp">WhatsApp Number</label>
+            <input type="text" id="fAgentWhatsapp" placeholder="Optional WhatsApp">
+          </div>
+        </div>
+        <div class="form-grid" style="margin-bottom:10px;">
+          <div>
             <label class="field-label" for="fPlan">Plan</label>
             <select id="fPlan">
-              <option value="TRIAL_7D">7-Day Trial</option>
+              <option value="TRIAL">7-Day Trial</option>
               <option value="MONTHLY" selected>Monthly (30 days)</option>
               <option value="QUARTERLY">Quarterly (90 days)</option>
               <option value="ANNUAL">Annual (365 days)</option>
@@ -746,6 +972,27 @@
           <button type="submit" class="btn primary">Save License</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION CENTER MODAL (v1.3.3: Unified Navigable Alerts & Quick Decisions) -->
+  <div id="notifModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:640px;">
+      <div class="modal-head">
+        <div>
+          <h3 style="font-size:16px;">🔔 Notifications &amp; Quick Decisions</h3>
+          <div class="meta-line">Tap any card to jump directly to its section, or resolve it in 1 click.</div>
+        </div>
+        <button id="closeNotifModalBtn" class="btn small">×</button>
+      </div>
+      <div class="notif-filter-bar" id="notifFilterBar">
+        <button type="button" class="notif-filter-pill active" data-nf="ALL">All</button>
+        <button type="button" class="notif-filter-pill" data-nf="UPI">UPI Approvals</button>
+        <button type="button" class="notif-filter-pill" data-nf="PIN">PIN Resets</button>
+        <button type="button" class="notif-filter-pill" data-nf="DIAG">Diagnostics</button>
+        <button type="button" class="notif-filter-pill" data-nf="EXP">Expiring / Expired</button>
+      </div>
+      <div id="notifList" style="max-height:62vh;overflow-y:auto;"></div>
     </div>
   </div>
 
@@ -1181,9 +1428,31 @@
       }
     });
 
+    function setAdminNetBanner(show, msg) {
+      const b = $('adminNetBanner');
+      const t = $('adminNetBannerText');
+      if (!b) return;
+      if (msg && t) t.textContent = msg;
+      b.classList.toggle('hidden', !show);
+      b.style.display = show ? 'flex' : 'none';
+    }
+    if ($('adminNetRetryBtn')) $('adminNetRetryBtn').addEventListener('click', () => loadAllData());
+    window.addEventListener('online', () => { setAdminNetBanner(false); loadAllData(); });
+    window.addEventListener('offline', () => { setAdminNetBanner(true, '⚠ You are offline — reconnect to load live Firestore data.'); });
+
     async function loadAllData() {
+      if (navigator.onLine === false) {
+        setAdminNetBanner(true, '⚠ You are offline — reconnect to load live Firestore data.');
+        if ($('healthBox')) $('healthBox').textContent = 'Offline — waiting for internet connection...';
+        return;
+      }
+      setAdminNetBanner(false);
       try {
-        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap, bcSnap, admSnap] = await Promise.all([
+        const withTimeout = (p, ms) => Promise.race([
+          p,
+          new Promise((_, rej) => setTimeout(() => rej(new Error('Firestore request timed out — check network and click Retry.')), ms))
+        ]);
+        const [licSnap, useSnap, diagSnap, paySnap, cfgSnap, bcSnap, admSnap] = await withTimeout(Promise.all([
           getDocs(collection(db, 'licenses')),
           getDocs(query(collection(db, 'dailyUsage'), orderBy('date', 'desc'), limit(200))).catch(() => getDocs(collection(db, 'dailyUsage'))),
           getDocs(query(collection(db, 'diagnostics'), orderBy('createdAt', 'desc'), limit(150))).catch(() => getDocs(collection(db, 'diagnostics'))),
@@ -1191,7 +1460,7 @@
           getDoc(doc(db, 'config', 'selectors')),
           getDoc(doc(db, 'config', 'broadcasts')).catch(() => ({ exists: () => false })),
           getDocs(collection(db, 'admins')).catch(() => ({ docs: [] }))
-        ]);
+        ]), 12000);
         licenses = licSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         usageRows = useSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         diagnostics = diagSnap.docs.map(d => ({ id: d.id, ...d.data() }));
@@ -1235,6 +1504,7 @@
         renderPayments();
         renderBroadcastsTab();
         renderSelectorsTab();
+        renderNotifications();
       } catch (err) {
         console.error(err);
         showToast('Firestore read error: check Admin UID in Rules (' + (err.code || err.message) + ')');
@@ -1290,7 +1560,7 @@
         : `<span style="color:var(--warn);font-weight:700;">⚠ Remote selectors not seeded yet.</span> Tap <strong>Push / Seed Selectors</strong> above to initialize <code>config/selectors</code> in 1 click.`;
     }
 
-    // Render Licenses (v1.3.1: Self-Signup Trials + Tiered Reset PIN RBAC)
+    // Render Licenses (v1.3.2: Self-Signup Trials + Tiered Reset PIN RBAC)
     function isCurrentUserOwner() {
       const em = String((currentUser && currentUser.email) || '').toLowerCase();
       if (em === 'nitinpatel.vu@gmail.com') return true;
@@ -1402,20 +1672,53 @@
     $('licSearch').addEventListener('input', renderLicenses);
     $('licStatusFilter').addEventListener('change', renderLicenses);
 
-    // License Modal
+    // License Modal (v1.3.3: Includes Signup & Telemetry Details)
     function openLicModal(existing) {
       editingLicKey = existing ? existing.id : null;
-      $('licModalTitle').textContent = existing ? `Edit License · ${existing.id}` : 'Issue New License';
+      $('licModalTitle').textContent = existing ? `Edit Customer License · ${existing.id}` : 'Issue New License';
       $('fLicKey').value = existing ? existing.id : genLicenseKey();
       $('fLicKey').disabled = !!existing;
       $('regenKeyBtn').classList.toggle('hidden', !!existing);
       $('fAgentLabel').value = existing ? (existing.agentLabel || existing.agentName || '') : '';
-      $('fPlan').value = existing ? (existing.plan || 'MONTHLY') : 'MONTHLY';
+      $('fPrimaryDopId').value = existing ? (existing.primaryDopId || '') : '';
+      $('fAgentEmail').value = existing ? (existing.agentEmail || '') : '';
+      $('fAgentMobile').value = existing ? (existing.agentMobile || '') : '';
+      $('fAgentWhatsapp').value = existing ? (existing.agentWhatsapp || '') : '';
+      const rawPlan = existing ? String(existing.plan || 'MONTHLY').toUpperCase() : 'MONTHLY';
+      $('fPlan').value = rawPlan === 'TRIAL_7D' ? 'TRIAL' : rawPlan;
       $('fStatus').value = existing ? (existing.status || 'ACTIVE') : 'ACTIVE';
       $('fExpiresAt').value = existing ? (existing.expiresAt || addDaysStr(todayStr(), 30)) : addDaysStr(todayStr(), 30);
       $('fIdPolicy').value = existing ? (existing.idPolicy || 'SINGLE') : 'SINGLE';
       $('fMaxIds').value = existing ? (existing.maxAgentIds || 1) : 1;
       $('fNotes').value = existing ? (existing.notes || '') : '';
+
+      const telBox = $('licTelemetryBox');
+      if (telBox) {
+        if (existing) {
+          const dev = existing.boundDevices || {};
+          const idsBound = Array.isArray(existing.allowedAgentIdHashes) ? existing.allowedAgentIdHashes.length : 0;
+          const signedUp = existing.createdAt ? new Date(existing.createdAt).toLocaleString() : '—';
+          const lastSeen = existing.lastSeenAt ? new Date(existing.lastSeenAt).toLocaleString() : (existing.updatedAt ? new Date(existing.updatedAt).toLocaleString() : '—');
+          const pinStatus = Number(existing.pinResetRequestedAt || 0) > 0
+            ? '🔑 Reset Requested'
+            : (existing.pinResetApproved ? '✓ Reset Approved' : (existing.pinHash ? 'Set (Hashed)' : 'Not Set'));
+          telBox.innerHTML = `
+            <div style="font-weight:700;font-size:12px;color:var(--primary);text-transform:uppercase;letter-spacing:0.4px;">Signup &amp; Device Telemetry</div>
+            <div class="lic-telemetry-grid">
+              <div class="lic-tel-item"><span>Signup Date</span><strong>${esc(signedUp)}</strong></div>
+              <div class="lic-tel-item"><span>Auth Method</span><strong>${esc(existing.authProvider || 'Manual / Admin')}</strong></div>
+              <div class="lic-tel-item"><span>Bound DOP IDs</span><strong>${idsBound} / ${existing.maxAgentIds || 1}</strong></div>
+              <div class="lic-tel-item"><span>Bound Devices</span><strong>${dev.androidHash ? '📱 Android ✓' : '📱 —'} · ${dev.pcHash ? '💻 PC ✓' : '💻 —'}</strong></div>
+              <div class="lic-tel-item"><span>App Version</span><strong>${existing.appVersion ? 'v' + esc(existing.appVersion) : '—'}</strong></div>
+              <div class="lic-tel-item"><span>PIN Status</span><strong>${esc(pinStatus)}</strong></div>
+              <div class="lic-tel-item"><span>Last Updated / Seen</span><strong>${esc(lastSeen)}</strong></div>
+            </div>
+          `;
+          telBox.classList.remove('hidden');
+        } else {
+          telBox.classList.add('hidden');
+        }
+      }
       $('licModal').classList.remove('hidden');
     }
     $('openNewLicModalBtn').addEventListener('click', () => openLicModal(null));
@@ -1438,10 +1741,15 @@
       const existing = licenses.find(l => l.id === key);
       const payload = {
         agentLabel: $('fAgentLabel').value.trim(),
+        primaryDopId: ($('fPrimaryDopId') ? $('fPrimaryDopId').value.trim().toUpperCase() : (existing && existing.primaryDopId) || ''),
+        agentEmail: ($('fAgentEmail') ? $('fAgentEmail').value.trim() : (existing && existing.agentEmail) || ''),
+        agentMobile: ($('fAgentMobile') ? $('fAgentMobile').value.trim() : (existing && existing.agentMobile) || ''),
+        agentWhatsapp: ($('fAgentWhatsapp') ? $('fAgentWhatsapp').value.trim() : (existing && existing.agentWhatsapp) || ''),
         plan: $('fPlan').value,
         status: $('fStatus').value,
         expiresAt: $('fExpiresAt').value,
         idPolicy: policy,
+        allowMultiId: maxIds > 1,
         maxAgentIds: maxIds,
         notes: $('fNotes').value.trim(),
         allowedAgentIdHashes: existing ? (existing.allowedAgentIdHashes || []) : [],
@@ -1793,8 +2101,285 @@
 
 
     // =========================================================================
-    // DEDICATED BROADCASTS CENTER (config/broadcasts — Decoupled from Selectors)
+    // UNIFIED NOTIFICATION CENTER (v1.3.3: Bell + Navigable Cards + Quick Fixes)
     // =========================================================================
+    let activeNotifFilter = 'ALL';
+
+    function collectNotifications() {
+      const items = [];
+      // 1. Pending UPI approvals
+      payments.filter(p => (p.status || 'PENDING') === 'PENDING').forEach(p => {
+        items.push({
+          id: 'upi_' + p.id,
+          type: 'UPI',
+          cls: 'type-upi',
+          badge: '💳 UPI APPROVAL',
+          pillCls: 'pill-ok',
+          title: `${getAgentLabel(p.licenseKey)} · ${formatINR(p.amountInr)} (${p.planRequested || 'MONTHLY'})`,
+          meta: `Key: ${p.licenseKey} · UTR: ${p.utrNumber || '—'} · ${p.submittedAt ? new Date(p.submittedAt).toLocaleString() : ''}`,
+          ts: Number(p.submittedAt || Date.now()),
+          refId: p.id,
+          licenseKey: p.licenseKey
+        });
+      });
+      // 2. PIN Reset Requests
+      licenses.filter(l => Number(l.pinResetRequestedAt || 0) > 0).forEach(l => {
+        items.push({
+          id: 'pin_' + l.id,
+          type: 'PIN',
+          cls: 'type-pin',
+          badge: '🔑 PIN RESET',
+          pillCls: 'pill-warn',
+          title: `${l.agentLabel || l.agentName || l.id} requested Dashboard PIN Reset`,
+          meta: `Key: ${l.id}${l.primaryDopId ? ' · DOP ID: ' + l.primaryDopId : ''}${l.agentMobile ? ' · Mob: ' + l.agentMobile : ''}`,
+          ts: Number(l.pinResetRequestedAt || Date.now()),
+          refId: l.id,
+          licenseKey: l.id
+        });
+      });
+      // 3. Open Diagnostics
+      diagnostics.filter(d => (d.status || 'OPEN') === 'OPEN').forEach(d => {
+        items.push({
+          id: 'diag_' + d.id,
+          type: 'DIAG',
+          cls: 'type-diag',
+          badge: d.type === 'SELECTOR_DRIFT' ? '⚠ SELECTOR DRIFT' : '🐞 DIAGNOSTIC',
+          pillCls: 'pill-bad',
+          title: d.summary || 'Open diagnostic alert',
+          meta: `Agent: ${getAgentLabel(d.licenseKey)} (${d.licenseKey}) · ${d.platform || 'ANDROID'} v${d.appVersion || '?'}`,
+          ts: Number(d.createdAt || Date.now()),
+          refId: d.id,
+          licenseKey: d.licenseKey
+        });
+      });
+      // 4. Expiring (<= 7d) or Expired Licenses
+      licenses.forEach(l => {
+        if (l.status === 'SUSPENDED') return;
+        const dLeft = daysUntil(l.expiresAt);
+        if (dLeft <= 7) {
+          const isExp = dLeft < 0;
+          items.push({
+            id: 'exp_' + l.id,
+            type: 'EXP',
+            cls: 'type-exp',
+            badge: isExp ? '⏰ EXPIRED' : `⏳ EXPIRING (${dLeft}d)`,
+            pillCls: isExp ? 'pill-bad' : 'pill-warn',
+            title: `${l.agentLabel || l.agentName || l.id} (${l.plan || 'MONTHLY'})`,
+            meta: `Key: ${l.id} · Expiry: ${l.expiresAt || '—'}${l.agentMobile ? ' · Mob: ' + l.agentMobile : ''}`,
+            ts: Number(l.updatedAt || l.createdAt || 0),
+            refId: l.id,
+            licenseKey: l.id
+          });
+        }
+      });
+      return items.sort((a, b) => (b.ts || 0) - (a.ts || 0));
+    }
+
+    function renderNotifications() {
+      const allItems = collectNotifications();
+      const total = allItems.length;
+      [
+        ['topNotifCount', 'topNotifBellBtn'],
+        ['licNotifCount', 'licNotifBellBtn']
+      ].forEach(([cntId, btnId]) => {
+        const cntEl = $(cntId);
+        const btnEl = $(btnId);
+        if (cntEl) {
+          cntEl.textContent = String(total);
+          cntEl.classList.toggle('hidden', total === 0);
+        }
+        if (btnEl) btnEl.classList.toggle('has-alerts', total > 0);
+      });
+
+      const host = $('notifList');
+      if (!host) return;
+      const filtered = activeNotifFilter === 'ALL'
+        ? allItems
+        : allItems.filter(it => it.type === activeNotifFilter);
+
+      if (filtered.length === 0) {
+        host.innerHTML = '<div class="empty-box">All clear! Zero pending notices in this category.</div>';
+        return;
+      }
+
+      const canPin = canCurrentUserResetPin();
+      host.innerHTML = filtered.map(it => {
+        let quickBtns = '';
+        if (it.type === 'UPI') {
+          quickBtns = `
+            <button type="button" class="btn small teal" data-n-act="approve-upi" data-ref="${esc(it.refId)}">✓ Approve &amp; Extend</button>
+            <button type="button" class="btn small danger" data-n-act="reject-upi" data-ref="${esc(it.refId)}">Reject</button>
+          `;
+        } else if (it.type === 'PIN') {
+          quickBtns = `
+            <button type="button" class="btn small teal" data-n-act="approve-pin" data-ref="${esc(it.refId)}" ${canPin ? '' : 'disabled style="opacity:0.45;"'}>✓ Approve PIN Reset</button>
+          `;
+        } else if (it.type === 'DIAG') {
+          quickBtns = `
+            <button type="button" class="btn small teal" data-n-act="resolve-diag" data-ref="${esc(it.refId)}">✓ Mark Resolved</button>
+          `;
+        } else if (it.type === 'EXP') {
+          quickBtns = `
+            <button type="button" class="btn small teal" data-n-act="renew-30" data-ref="${esc(it.refId)}">+30d Renew</button>
+            <button type="button" class="btn small" data-n-act="edit-lic" data-ref="${esc(it.refId)}">Edit Customer</button>
+          `;
+        }
+        return `
+          <div class="notif-card ${it.cls}">
+            <div class="notif-card-head" data-n-nav="${esc(it.type)}" data-lic="${esc(it.licenseKey || '')}" title="Tap to navigate directly">
+              <div>
+                <span class="pill ${it.pillCls}">${esc(it.badge)}</span>
+                <div class="notif-card-title">${esc(it.title)}</div>
+                <div class="notif-card-meta">${esc(it.meta)}</div>
+              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--primary);white-space:nowrap;">Open →</span>
+            </div>
+            <div class="notif-card-actions">${quickBtns}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openNotifModal() {
+      renderNotifications();
+      if ($('notifModal')) $('notifModal').classList.remove('hidden');
+    }
+    if ($('topNotifBellBtn')) $('topNotifBellBtn').addEventListener('click', openNotifModal);
+    if ($('licNotifBellBtn')) $('licNotifBellBtn').addEventListener('click', openNotifModal);
+    if ($('closeNotifModalBtn')) $('closeNotifModalBtn').addEventListener('click', () => $('notifModal').classList.add('hidden'));
+    if ($('notifModal')) {
+      $('notifModal').addEventListener('click', (e) => {
+        if (e.target === $('notifModal')) $('notifModal').classList.add('hidden');
+      });
+    }
+    if ($('notifFilterBar')) {
+      $('notifFilterBar').addEventListener('click', (e) => {
+        const pill = e.target.closest('[data-nf]');
+        if (!pill) return;
+        activeNotifFilter = pill.dataset.nf || 'ALL';
+        $('notifFilterBar').querySelectorAll('.notif-filter-pill').forEach(p => {
+          p.classList.toggle('active', p.dataset.nf === activeNotifFilter);
+        });
+        renderNotifications();
+      });
+    }
+    if ($('notifList')) {
+      $('notifList').addEventListener('click', async (e) => {
+        const actBtn = e.target.closest('[data-n-act]');
+        if (actBtn) {
+          e.stopPropagation();
+          const act = actBtn.dataset.nAct;
+          const ref = actBtn.dataset.ref;
+          if (act === 'approve-upi') {
+            const req = payments.find(p => p.id === ref);
+            if (!req) return;
+            const lic = licenses.find(l => l.id === req.licenseKey);
+            const days = planDays(req.planRequested);
+            const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
+            const nextExp = addDaysStr(base, days);
+            await updateDoc(doc(db, 'licenses', req.licenseKey), {
+              status: 'ACTIVE', plan: req.planRequested || 'MONTHLY', expiresAt: nextExp, updatedAt: Date.now()
+            });
+            await updateDoc(doc(db, 'paymentRequests', req.id), { status: 'APPROVED', approvedAt: Date.now() });
+            showToast(`Approved UPI & extended ${req.licenseKey} to ${nextExp}`);
+            await loadAllData();
+            return;
+          }
+          if (act === 'reject-upi') {
+            await updateDoc(doc(db, 'paymentRequests', ref), { status: 'REJECTED', rejectedAt: Date.now() });
+            showToast('UPI request rejected');
+            await loadAllData();
+            return;
+          }
+          if (act === 'approve-pin') {
+            if (actBtn.disabled) return;
+            await updateDoc(doc(db, 'licenses', ref), {
+              pinHash: '', pinSalt: '', pinResetApproved: true, pinResetRequestedAt: 0, updatedAt: Date.now()
+            });
+            showToast(`PIN reset approved for ${ref}`);
+            await loadAllData();
+            return;
+          }
+          if (act === 'resolve-diag') {
+            const diagObj = diagnostics.find(d => d.id === ref);
+            await updateDoc(doc(db, 'diagnostics', ref), { status: 'RESOLVED', resolvedAt: Date.now() });
+            if (diagObj && diagObj.licenseKey) {
+              try {
+                const bcId = 'diag_res_' + ref;
+                const targetKey = String(diagObj.licenseKey).trim().toUpperCase();
+                const shortSummary = String(diagObj.summary || 'Your reported mismatch/error').slice(0, 120);
+                const nextBroadcasts = (remoteBroadcasts || []).filter(b => b && b.id !== bcId);
+                nextBroadcasts.unshift({
+                  id: bcId, category: 'tip', title: 'Problem Resolved',
+                  message: `Admin resolved your reported issue (${shortSummary}). Please refresh/re-check your lot if needed.`,
+                  showCategory: true, showTitle: true, showBody: true,
+                  audience: 'selected', targetLicenseKeys: [targetKey], pages: ['overview', 'oldlots'],
+                  active: true, createdAt: Date.now()
+                });
+                await saveBroadcastsToFirestore(nextBroadcasts);
+              } catch (_bcErr) {}
+            }
+            showToast('Diagnostic marked resolved');
+            await loadAllData();
+            return;
+          }
+          if (act === 'renew-30') {
+            const lic = licenses.find(l => l.id === ref);
+            const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
+            const nextExp = addDaysStr(base, 30);
+            const patch = { expiresAt: nextExp, status: 'ACTIVE', updatedAt: Date.now() };
+            if (lic && String(lic.plan || '').toUpperCase() === 'TRIAL') patch.plan = 'MONTHLY';
+            await updateDoc(doc(db, 'licenses', ref), patch);
+            showToast(`Extended ${ref} to ${nextExp}`);
+            await loadAllData();
+            return;
+          }
+          if (act === 'edit-lic') {
+            const lic = licenses.find(l => l.id === ref);
+            $('notifModal').classList.add('hidden');
+            switchTab('licenses');
+            if (lic) openLicModal(lic);
+            return;
+          }
+          return;
+        }
+
+        const navEl = e.target.closest('[data-n-nav]');
+        if (navEl) {
+          const nType = navEl.dataset.nNav;
+          const licKey = navEl.dataset.lic || '';
+          $('notifModal').classList.add('hidden');
+          if (nType === 'UPI') {
+            switchTab('payments');
+          } else if (nType === 'DIAG') {
+            if ($('diagStatusFilter')) $('diagStatusFilter').value = 'OPEN';
+            renderDiagnostics();
+            switchTab('diagnostics');
+          } else if (nType === 'PIN') {
+            if ($('licStatusFilter')) $('licStatusFilter').value = 'PIN_RESET';
+            if ($('licSearch')) $('licSearch').value = licKey;
+            renderLicenses();
+            switchTab('licenses');
+          } else if (nType === 'EXP') {
+            if ($('licStatusFilter')) $('licStatusFilter').value = 'ALL';
+            if ($('licSearch')) $('licSearch').value = licKey;
+            renderLicenses();
+            switchTab('licenses');
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // DEDICATED BROADCASTS CENTER (v1.3.3: Rich Body, Color Tags, Show/Hide Ticks)
+    // =========================================================================
+    const BC_CAT_META = {
+      greeting: { icon: '🎉', label: 'Greeting' },
+      tip: { icon: '💡', label: 'Pro Tip' },
+      faq: { icon: '❓', label: 'FAQ' },
+      beta: { icon: '🧪', label: 'Beta Support' },
+      alert: { icon: '⚠️', label: 'Important Alert' }
+    };
     const BC_CAT_LABELS = {
       greeting: '🎉 Greeting / General',
       tip: '💡 Suggestion / Tip',
@@ -1810,6 +2395,108 @@
       master: 'Master List',
       all: 'All Pages'
     };
+
+    function sanitizeBroadcastHtml(rawHtml, fallbackPlain) {
+      const src = rawHtml ? String(rawHtml) : esc(fallbackPlain || '').replace(/\n/g, '<br>');
+      const tpl = document.createElement('template');
+      tpl.innerHTML = src;
+      const allowedTags = new Set(['B', 'STRONG', 'I', 'EM', 'U', 'BR', 'SPAN', 'DIV', 'P']);
+      const walk = (node) => {
+        const children = Array.from(node.childNodes);
+        for (const ch of children) {
+          if (ch.nodeType === 3) continue;
+          if (ch.nodeType !== 1) { ch.remove(); continue; }
+          if (!allowedTags.has(ch.tagName)) {
+            ch.replaceWith(document.createTextNode(ch.textContent || ''));
+            continue;
+          }
+          const safeColor = ch.style && ch.style.color ? ch.style.color : '';
+          const safeWeight = ch.style && ch.style.fontWeight ? ch.style.fontWeight : '';
+          Array.from(ch.attributes).forEach(a => ch.removeAttribute(a.name));
+          if (safeColor && /^(#[0-9a-fA-F]{3,8}|rgb\([0-9,\s]+\)|[a-zA-Z]{3,20})$/.test(safeColor.trim())) {
+            ch.style.color = safeColor.trim();
+          }
+          if (safeWeight === 'bold' || safeWeight === '700') ch.style.fontWeight = '700';
+          walk(ch);
+        }
+      };
+      walk(tpl.content);
+      return tpl.innerHTML;
+    }
+
+    function updateBroadcastPreview() {
+      const prev = $('bcLivePreview');
+      if (!prev) return;
+      const cat = BC_CAT_META[$('bcCategory').value] ? $('bcCategory').value : 'greeting';
+      const meta = BC_CAT_META[cat];
+      const title = ($('bcTitle').value || '').trim();
+      const aud = $('bcAudience').value || 'all';
+      const showCat = $('bcShowCategory') ? $('bcShowCategory').checked : true;
+      const showTitle = $('bcShowTitle') ? $('bcShowTitle').checked : true;
+      const showBody = $('bcShowBody') ? $('bcShowBody').checked : true;
+      const bodyColor = $('bcBodyColor') ? $('bcBodyColor').value : '';
+      const editor = $('bcMessageEditor');
+      const rawHtml = editor ? editor.innerHTML : '';
+      const plain = editor ? (editor.innerText || '').trim() : '';
+
+      prev.className = 'bc-preview-wrap cat-' + cat;
+      const capHtml = showCat
+        ? `<div class="bc-prev-cap-row">
+            <span class="bc-prev-capsule bc-cap-${cat}">${meta.icon} ${esc(meta.label)}</span>
+            ${aud === 'selected' ? '<span class="bc-prev-capsule bc-cap-personal">★ For You</span>' : ''}
+          </div>`
+        : '';
+      const titleHtml = (showTitle && title)
+        ? `<div class="bc-prev-title bc-title-${cat}">${esc(title)}</div>`
+        : '';
+      const bodyHtml = showBody
+        ? `<div class="bc-prev-body"${bodyColor ? ` style="color:${esc(bodyColor)};"` : ''}>${plain ? sanitizeBroadcastHtml(rawHtml, plain) : '<span style="opacity:0.7;">Your formatted broadcast message preview will appear here...</span>'}</div>`
+        : '';
+      prev.innerHTML = (capHtml || titleHtml || bodyHtml)
+        ? (capHtml + titleHtml + bodyHtml)
+        : '<div style="font-size:12.5px;opacity:0.8;">Enable at least one display option above to preview.</div>';
+    }
+
+    if ($('bcToolbar')) {
+      $('bcToolbar').addEventListener('mousedown', (e) => {
+        if (e.target.closest('button')) e.preventDefault(); // preserve editor text selection
+      });
+      $('bcToolbar').addEventListener('click', (e) => {
+        const cmdBtn = e.target.closest('[data-bc-cmd]');
+        if (cmdBtn && $('bcMessageEditor')) {
+          $('bcMessageEditor').focus();
+          try { document.execCommand('styleWithCSS', false, true); } catch (_e) {}
+          document.execCommand(cmdBtn.dataset.bcCmd, false, null);
+          updateBroadcastPreview();
+          return;
+        }
+        const fgBtn = e.target.closest('[data-bc-fg]');
+        if (fgBtn && $('bcMessageEditor')) {
+          $('bcMessageEditor').focus();
+          try { document.execCommand('styleWithCSS', false, true); } catch (_e) {}
+          document.execCommand('foreColor', false, fgBtn.dataset.bcFg);
+          updateBroadcastPreview();
+          return;
+        }
+      });
+    }
+    if ($('bcClearFmtBtn')) {
+      $('bcClearFmtBtn').addEventListener('click', () => {
+        if ($('bcMessageEditor')) {
+          const plain = $('bcMessageEditor').innerText || '';
+          $('bcMessageEditor').textContent = plain;
+        }
+        if ($('bcBodyColor')) $('bcBodyColor').value = '';
+        updateBroadcastPreview();
+      });
+    }
+    ['bcCategory', 'bcTitle', 'bcAudience', 'bcShowCategory', 'bcShowTitle', 'bcShowBody', 'bcBodyColor'].forEach(id => {
+      if ($(id)) {
+        $(id).addEventListener('input', updateBroadcastPreview);
+        $(id).addEventListener('change', updateBroadcastPreview);
+      }
+    });
+    if ($('bcMessageEditor')) $('bcMessageEditor').addEventListener('input', updateBroadcastPreview);
 
     function populateBroadcastAgentsPicker(selectedKeys) {
       const box = $('bcTargetAgentsList');
@@ -1836,7 +2523,11 @@
       if ($('bcFormHeading')) $('bcFormHeading').textContent = 'Create New Broadcast';
       if ($('bcCategory')) $('bcCategory').value = 'greeting';
       if ($('bcTitle')) $('bcTitle').value = '';
-      if ($('bcMessage')) $('bcMessage').value = '';
+      if ($('bcMessageEditor')) $('bcMessageEditor').innerHTML = '';
+      if ($('bcShowCategory')) $('bcShowCategory').checked = true;
+      if ($('bcShowTitle')) $('bcShowTitle').checked = true;
+      if ($('bcShowBody')) $('bcShowBody').checked = true;
+      if ($('bcBodyColor')) $('bcBodyColor').value = '';
       if ($('bcAudience')) $('bcAudience').value = 'all';
       if ($('bcTargetAgentsWrap')) $('bcTargetAgentsWrap').classList.add('hidden');
       if ($('bcResetFormBtn')) $('bcResetFormBtn').classList.add('hidden');
@@ -1845,6 +2536,7 @@
         cb.checked = (cb.value === 'overview');
       });
       populateBroadcastAgentsPicker([]);
+      updateBroadcastPreview();
     }
 
     if ($('bcCategory')) {
@@ -1854,6 +2546,7 @@
             cb.checked = (cb.value === 'overview');
           });
         }
+        updateBroadcastPreview();
       });
     }
     if ($('bcAudience')) {
@@ -1861,6 +2554,7 @@
         const isSel = $('bcAudience').value === 'selected';
         $('bcTargetAgentsWrap').classList.toggle('hidden', !isSel);
         if (isSel) populateBroadcastAgentsPicker([]);
+        updateBroadcastPreview();
       });
     }
     if ($('bcPageAllChk')) {
@@ -1890,6 +2584,7 @@
 
     function renderBroadcastsTab() {
       populateBroadcastAgentsPicker([]);
+      updateBroadcastPreview();
       const host = $('broadcastsList');
       if (!host) return;
       if (!remoteBroadcasts || remoteBroadcasts.length === 0) {
@@ -1899,22 +2594,28 @@
       const sorted = remoteBroadcasts.slice().sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
       host.innerHTML = sorted.map(b => {
         const isAct = b.active !== false;
-        const catLabel = BC_CAT_LABELS[b.category] || BC_CAT_LABELS.greeting;
+        const cat = BC_CAT_META[b.category] ? b.category : 'greeting';
+        const meta = BC_CAT_META[cat];
         const pages = Array.isArray(b.pages) && b.pages.length > 0 ? b.pages : ['overview'];
         const pageChips = pages.map(p => `<span class="pill pill-slate">${esc(BC_PAGE_LABELS[p] || p)}</span>`).join(' ');
         const audLabel = b.audience === 'selected'
           ? `Targeted: ${(b.targetLicenseKeys || []).map(k => getAgentLabel(k)).join(', ') || 'None'}`
           : 'All Agents';
+        const visBits = [
+          b.showCategory !== false ? 'Tag' : null,
+          b.showTitle !== false && b.title ? 'Title' : null,
+          b.showBody !== false ? 'Body' : null
+        ].filter(Boolean).join(' + ');
         return `
           <div class="entity-card" style="${isAct ? '' : 'opacity:0.65;'}">
             <div class="entity-top">
-              <div>
+              <div style="flex:1;min-width:220px;">
                 <span class="pill ${isAct ? 'pill-ok' : 'pill-slate'}">${isAct ? 'LIVE' : 'PAUSED'}</span>
-                <span class="pill pill-blue" style="margin-left:4px;">${esc(catLabel)}</span>
+                <span class="bc-prev-capsule bc-cap-${cat}" style="margin-left:5px;">${meta.icon} ${esc(meta.label)}</span>
                 <span class="pill ${b.audience === 'selected' ? 'pill-warn' : 'pill-slate'}" style="margin-left:4px;">${esc(audLabel)}</span>
-                ${b.title ? `<div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(b.title)}</div>` : ''}
-                <div style="margin-top:4px;font-size:13.5px;color:var(--text);">${esc(b.message || '')}</div>
-                <div class="meta-line" style="margin-top:6px;">Pages: ${pageChips} · ${b.createdAt ? new Date(b.createdAt).toLocaleString() : ''}</div>
+                ${b.title ? `<div style="font-weight:800;font-size:15px;margin-top:7px;color:#0f172a;">${esc(b.title)}</div>` : ''}
+                <div style="margin-top:4px;font-size:13.5px;color:var(--text);">${sanitizeBroadcastHtml(b.messageHtml, b.message || '')}</div>
+                <div class="meta-line" style="margin-top:6px;">Showing: <strong>${esc(visBits || 'None')}</strong> · Pages: ${pageChips} · ${b.createdAt ? new Date(b.createdAt).toLocaleString() : ''}</div>
               </div>
               <div class="btn-row">
                 <button class="btn small" data-bc-toggle="${esc(b.id)}">${isAct ? 'Pause' : 'Activate'}</button>
@@ -1929,10 +2630,19 @@
 
     if ($('bcPushBtn')) {
       $('bcPushBtn').addEventListener('click', async () => {
-        const msg = ($('bcMessage').value || '').trim();
-        if (!msg) { showToast('Please enter a broadcast message.'); return; }
-        const category = $('bcCategory').value || 'greeting';
+        const editor = $('bcMessageEditor');
+        const msg = editor ? (editor.innerText || '').trim() : '';
+        const msgHtml = editor ? sanitizeBroadcastHtml(editor.innerHTML, msg) : '';
         const title = ($('bcTitle').value || '').trim();
+        const showCategory = $('bcShowCategory') ? $('bcShowCategory').checked : true;
+        const showTitle = $('bcShowTitle') ? $('bcShowTitle').checked : true;
+        const showBody = $('bcShowBody') ? $('bcShowBody').checked : true;
+        const bodyColor = $('bcBodyColor') ? $('bcBodyColor').value : '';
+        if (showBody && !msg && !(showTitle && title)) {
+          showToast('Please enter a broadcast message or title.');
+          return;
+        }
+        const category = $('bcCategory').value || 'greeting';
         const audience = $('bcAudience').value || 'all';
         let pages = Array.from(document.querySelectorAll('#bcPagesGrid input[type="checkbox"]:checked')).map(cb => cb.value);
         if (pages.length === 0) pages = ['overview'];
@@ -1947,21 +2657,21 @@
         }
         const editId = ($('bcEditId').value || '').trim();
         const nextList = remoteBroadcasts.slice();
+        const bcFields = {
+          category, title, message: msg, messageHtml: msgHtml,
+          bodyColor, showCategory, showTitle, showBody,
+          pages, audience, targetLicenseKeys
+        };
         if (editId) {
           const idx = nextList.findIndex(b => b.id === editId);
           if (idx >= 0) {
-            nextList[idx] = { ...nextList[idx], category, title, message: msg, pages, audience, targetLicenseKeys, updatedAt: Date.now() };
+            nextList[idx] = { ...nextList[idx], ...bcFields, updatedAt: Date.now() };
           }
         } else {
           nextList.push({
             id: 'bc_' + Date.now(),
             active: true,
-            category,
-            title,
-            message: msg,
-            pages,
-            audience,
-            targetLicenseKeys,
+            ...bcFields,
             createdAt: Date.now()
           });
         }
@@ -1991,7 +2701,13 @@
           $('bcFormHeading').textContent = 'Edit Broadcast';
           $('bcCategory').value = b.category || 'greeting';
           $('bcTitle').value = b.title || '';
-          $('bcMessage').value = b.message || '';
+          if ($('bcMessageEditor')) {
+            $('bcMessageEditor').innerHTML = sanitizeBroadcastHtml(b.messageHtml, b.message || '');
+          }
+          if ($('bcShowCategory')) $('bcShowCategory').checked = b.showCategory !== false;
+          if ($('bcShowTitle')) $('bcShowTitle').checked = b.showTitle !== false;
+          if ($('bcShowBody')) $('bcShowBody').checked = b.showBody !== false;
+          if ($('bcBodyColor')) $('bcBodyColor').value = b.bodyColor || '';
           $('bcAudience').value = b.audience || 'all';
           const pages = Array.isArray(b.pages) ? b.pages : ['overview'];
           document.querySelectorAll('#bcPagesGrid input[type="checkbox"]').forEach(cb => {
@@ -2002,6 +2718,7 @@
           populateBroadcastAgentsPicker(b.targetLicenseKeys || []);
           $('bcResetFormBtn').classList.remove('hidden');
           $('bcPushBtn').textContent = 'Save Broadcast Changes';
+          updateBroadcastPreview();
           window.scrollTo({ top: 0, behavior: 'smooth' });
           return;
         }
