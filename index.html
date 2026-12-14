@@ -565,7 +565,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.3.3</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.0</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -588,6 +588,7 @@
       <button class="tab-btn" data-tab="payments">UPI Approvals <span id="payBadge" class="tab-badge hidden">0</span></button>
       <button class="tab-btn" data-tab="broadcasts">Broadcasts <span id="bcBadge" class="tab-badge hidden" style="background:var(--primary);">0</span></button>
       <button class="tab-btn" data-tab="selectors">Selectors &amp; Config</button>
+      <button class="tab-btn hidden" id="tabBtnActivityLog" data-tab="activitylog">Activity Log</button>
     </nav>
 
     <main class="container">
@@ -633,6 +634,11 @@
           <div class="kpi-card">
             <div class="kpi-label">Pending UPI</div>
             <div id="kpiPendingUpi" class="kpi-val warn">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Month Paid Vol / Comm (<span id="kpiCommPct">4</span>%)</div>
+            <div id="kpiMonthCommTotal" class="kpi-val teal">₹0</div>
+            <div id="kpiMonthVolSub" style="font-size:11px;color:#64748b;margin-top:2px;">Vol: ₹0 · Today (Not Paid): ₹0</div>
           </div>
         </div>
 
@@ -871,11 +877,58 @@
               <label class="field-label" for="cfgMaxLots">Global Max Lots Per Session</label>
               <input type="number" id="cfgMaxLots" min="1" max="20" step="1" placeholder="5">
             </div>
+            <div>
+              <label class="field-label" for="cfgCommissionRatePct">Tentative Commission Rate (%)</label>
+              <input type="number" id="cfgCommissionRatePct" min="0.5" max="25" step="0.1" value="4" placeholder="4">
+            </div>
+            <div>
+              <label class="field-label" for="cfgOldLotsRetentionDays">Old Lots Retention Cap (Days)</label>
+              <input type="number" id="cfgOldLotsRetentionDays" min="7" max="365" step="1" value="60" placeholder="60">
+            </div>
+            <div>
+              <label class="field-label" for="cfgOldLotsCoolingOffDays">Cooling-Off Period (Days)</label>
+              <input type="number" id="cfgOldLotsCoolingOffDays" min="1" max="60" step="1" value="7" placeholder="7">
+            </div>
           </div>
           <div>
             <label class="field-label" for="cfgSelectorsJson">selectors.json Payload</label>
             <textarea id="cfgSelectorsJson" rows="16" spellcheck="false"></textarea>
           </div>
+        </div>
+      </section>
+
+      <!-- OWNER-ONLY ACTIVITY LOG (LAST 60 DAYS / 2 MONTHS) -->
+      <section id="tab-activitylog" class="tab-view hidden">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h2 style="margin:0;">Owner Activity Log (Last 2 Months)</h2>
+              <p class="subtitle" style="margin:4px 0 0;">Complete audit trail of all admin actions across the last 60 days. Visible strictly to the Owner profile; entries older than 60 days are automatically pruned.</p>
+            </div>
+            <div class="btn-row">
+              <button type="button" id="refreshActLogBtn" class="btn small">↻ Refresh Log</button>
+            </div>
+          </div>
+          <div class="form-grid" style="margin-bottom:12px;">
+            <div>
+              <input type="text" id="actLogSearch" placeholder="Search by admin email, license key, agent ID, or details...">
+            </div>
+            <div>
+              <select id="actLogActionFilter">
+                <option value="ALL">All Actions</option>
+                <option value="DATA_WIPE">Data Wipe Commands</option>
+                <option value="LICENSE_">License Create / Edit / Extend / Suspend</option>
+                <option value="PIN_RESET">PIN Resets</option>
+                <option value="DEVICE_RESET">Device Resets</option>
+                <option value="UPI_">UPI Approvals / Rejections</option>
+                <option value="SELECTORS_">Selectors &amp; Limits Push</option>
+                <option value="BROADCAST_">Broadcasts</option>
+                <option value="TEAM_">Admin Team Changes</option>
+              </select>
+            </div>
+          </div>
+          <div id="actLogSummaryBar" class="meta-line" style="margin-bottom:10px;">Loading 60-day audit trail...</div>
+          <div id="actLogList"></div>
         </div>
       </section>
 
@@ -967,6 +1020,12 @@
             <input type="text" id="fNotes" placeholder="Optional phone or payment ref">
           </div>
         </div>
+        <div style="margin-bottom:10px;">
+          <label class="field-label" for="fAllowedDopIds">Allowed / Locked DOP Agent IDs (one per line or comma-separated, up to Max IDs)</label>
+          <textarea id="fAllowedDopIds" rows="3" placeholder="DOP.MI...
+DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px;padding:8px;border:1px solid #cbd5e1;border-radius:8px;"></textarea>
+          <div style="font-size:11px;color:#64748b;margin-top:3px;">Each listed ID is strictly locked &amp; isolated inside this license. Auto-syncs SHA-256 hashes on Save.</div>
+        </div>
         <div class="btn-row" style="justify-content:flex-end;margin-top:14px;">
           <button type="button" id="cancelLicBtn" class="btn">Cancel</button>
           <button type="submit" class="btn primary">Save License</button>
@@ -976,6 +1035,38 @@
   </div>
 
   <!-- NOTIFICATION CENTER MODAL (v1.3.3: Unified Navigable Alerts & Quick Decisions) -->
+  <!-- DATA WIPE MODAL (FULL LICENSE OR SPECIFIC AGENT ID) -->
+  <div id="wipeDataModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 id="wipeModalTitle">Execute Data Wipe (Fresh Start)</h3>
+        <button id="closeWipeModalBtn" class="btn small">×</button>
+      </div>
+      <div id="wipeModalMeta" class="meta-line" style="margin-bottom:12px;"></div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <label class="field-label" for="wipeScopeSelect">Wipe Scope</label>
+          <select id="wipeScopeSelect" style="width:100%;">
+            <option value="ALL">Full License (Wipe ALL Agent IDs &amp; Workspace Data)</option>
+            <option value="AGENT_ID">Specific Locked Agent ID Only</option>
+          </select>
+        </div>
+        <div id="wipeTargetIdRow" class="hidden">
+          <label class="field-label" for="wipeTargetIdSelect">Select Agent ID to Wipe</label>
+          <select id="wipeTargetIdSelect" style="width:100%;"></select>
+          <input type="text" id="wipeTargetIdManual" placeholder="Or type Agent ID (e.g. DOP.MI...)" style="width:100%;margin-top:6px;">
+        </div>
+        <div style="background:#fef2f2;border:1px solid #fecaca;border-radius:8px;padding:10px 12px;font-size:12.5px;color:#991b1b;">
+          <strong>Warning:</strong> This queues an automatic remote wipe command. The next time the user opens or syncs the extension/app, the selected workspace data (Master List, Short Codes, Active Lots, Old Lots, Saved Groups, Ledger) will be permanently cleared for a fresh start.
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" id="cancelWipeModalBtn" class="btn">Cancel</button>
+          <button type="button" id="confirmWipeExecuteBtn" class="btn danger">Execute Data Wipe</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <div id="notifModal" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:640px;">
       <div class="modal-head">
@@ -989,6 +1080,7 @@
         <button type="button" class="notif-filter-pill active" data-nf="ALL">All</button>
         <button type="button" class="notif-filter-pill" data-nf="UPI">UPI Approvals</button>
         <button type="button" class="notif-filter-pill" data-nf="PIN">PIN Resets</button>
+        <button type="button" class="notif-filter-pill" data-nf="WIPE">Data Wipes</button>
         <button type="button" class="notif-filter-pill" data-nf="DIAG">Diagnostics</button>
         <button type="button" class="notif-filter-pill" data-nf="EXP">Expiring / Expired</button>
       </div>
@@ -1266,6 +1358,9 @@
   },
   "adminLimits": {
     "cashLotLimit": 20000,
+    "commissionRatePct": 4,
+    "oldLotsRetentionDays": 60,
+    "oldLotsCoolingOffDays": 7,
     "maxLotsPerSession": 5,
     "defaultFetchBatchSize": 10
   },
@@ -1344,7 +1439,8 @@
         $('adminDisplayNameTop').textContent = prof.name || (currentUser && currentUser.email ? currentUser.email.split('@')[0] : 'Admin');
       }
       document.querySelectorAll('#tabBar .tab-btn').forEach(btn => {
-        const allowed = hasPerm(btn.dataset.tab);
+        const tab = btn.dataset.tab;
+        const allowed = tab === 'activitylog' ? isOwner : hasPerm(tab);
         btn.classList.toggle('hidden', !allowed);
       });
       if ($('quickNewLicBtn')) $('quickNewLicBtn').classList.toggle('hidden', !hasPerm('licenses'));
@@ -1410,6 +1506,190 @@
       }
     });
     $('logoutBtn').addEventListener('click', () => signOut(auth));
+
+    // =========================================================================
+    // v1.5.0: OWNER-ONLY 60-DAY ACTIVITY LOG & REMOTE DATA WIPE ENGINE
+    // =========================================================================
+    let activityLogs = [];
+    let activeWipeLic = null;
+
+    async function logAdminActivity(action, target, details) {
+      try {
+        const actorEmail = String((currentUser && currentUser.email) || 'unknown').toLowerCase();
+        const actorName = (currentAdminProfile && currentAdminProfile.name) || actorEmail.split('@')[0];
+        const actorRole = (currentAdminProfile && currentAdminProfile.role) || (isCurrentUserOwner() ? 'Owner' : 'Admin');
+        const id = 'LOG_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7).toUpperCase();
+        await setDoc(doc(db, 'adminActivityLogs', id), {
+          action: String(action || 'ADMIN_ACTION'),
+          target: String(target || ''),
+          details: String(details || ''),
+          actorEmail,
+          actorName,
+          actorRole,
+          createdAt: Date.now()
+        });
+      } catch (_e) {
+        // Non-blocking audit write
+      }
+    }
+
+    async function loadActivityLogs(pruneOld = true) {
+      if (!isCurrentUserOwner()) return;
+      try {
+        const snap = await getDocs(collection(db, 'adminActivityLogs'));
+        const cutoff = Date.now() - (60 * 86400000); // 2 months (60 days)
+        const fresh = [];
+        const staleIds = [];
+        snap.docs.forEach(d => {
+          const data = { id: d.id, ...d.data() };
+          if (Number(data.createdAt || 0) > 0 && Number(data.createdAt) < cutoff) {
+            staleIds.push(d.id);
+          } else {
+            fresh.push(data);
+          }
+        });
+        fresh.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        activityLogs = fresh;
+        renderActivityLogs();
+        if (pruneOld && staleIds.length > 0) {
+          for (const sid of staleIds.slice(0, 50)) {
+            deleteDoc(doc(db, 'adminActivityLogs', sid)).catch(() => {});
+          }
+        }
+      } catch (err) {
+        if ($('actLogList')) {
+          $('actLogList').innerHTML = `<div class="empty-box">Could not load Activity Log (${esc(err.code || err.message)}). Make sure updated <code>firestore.rules</code> are published.</div>`;
+        }
+      }
+    }
+
+    function renderActivityLogs() {
+      const host = $('actLogList');
+      const sumBar = $('actLogSummaryBar');
+      if (!host) return;
+      const q = ($('actLogSearch')?.value || '').trim().toLowerCase();
+      const actFilter = $('actLogActionFilter')?.value || 'ALL';
+      const filtered = activityLogs.filter(item => {
+        if (actFilter !== 'ALL' && !String(item.action || '').startsWith(actFilter)) return false;
+        if (!q) return true;
+        const hay = `${item.actorEmail || ''} ${item.actorName || ''} ${item.action || ''} ${item.target || ''} ${item.details || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+      if (sumBar) {
+        sumBar.textContent = `Showing ${filtered.length} of ${activityLogs.length} recorded event(s) within the last 60 days.`;
+      }
+      if (filtered.length === 0) {
+        host.innerHTML = '<div class="empty-box">No admin activity recorded for this filter in the last 60 days.</div>';
+        return;
+      }
+      host.innerHTML = filtered.slice(0, 250).map(item => {
+        const dt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '—';
+        const isDanger = /WIPE|SUSPEND|DELETE|REJECT/.test(String(item.action || ''));
+        const pillCls = isDanger ? 'pill-bad' : (/APPROVE|CREATE|PUSH/.test(String(item.action || '')) ? 'pill-ok' : 'pill-blue');
+        return `
+          <div class="entity-card" style="padding:10px 14px;margin-bottom:8px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div>
+                <span class="pill ${pillCls}">${esc(item.action || 'ACTION')}</span>
+                ${item.target ? `<code style="margin-left:6px;background:#f1f5f9;padding:2px 6px;border-radius:4px;font-weight:700;">${esc(item.target)}</code>` : ''}
+              </div>
+              <span class="meta-line" style="margin:0;">${esc(dt)}</span>
+            </div>
+            <div style="font-size:13px;margin-top:5px;color:#0f172a;">${esc(item.details || '—')}</div>
+            <div class="meta-line" style="margin-top:3px;">By: <strong>${esc(item.actorName || item.actorEmail)}</strong> (${esc(item.actorEmail || '')}) · Role: <strong>${esc(item.actorRole || 'Admin')}</strong></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    if ($('actLogSearch')) $('actLogSearch').addEventListener('input', renderActivityLogs);
+    if ($('actLogActionFilter')) $('actLogActionFilter').addEventListener('change', renderActivityLogs);
+    if ($('refreshActLogBtn')) $('refreshActLogBtn').addEventListener('click', () => loadActivityLogs(true).then(() => showToast('Activity log refreshed')));
+
+    function openWipeDataModal(lic) {
+      activeWipeLic = lic;
+      const isOwnerNow = isCurrentUserOwner();
+      const hasReq = !!(lic.wipeRequest && lic.wipeRequest.status === 'PENDING');
+      if (!isOwnerNow && !hasReq) {
+        showToast('Waiting for user formal wipe request from Settings.');
+        return;
+      }
+      if ($('wipeModalTitle')) $('wipeModalTitle').textContent = `Wipe Data — ${lic.id}`;
+      if ($('wipeModalMeta')) {
+        const reqInfo = hasReq
+          ? `<strong style="color:#b91c1c;">User Request Pending:</strong> ${lic.wipeRequest.scope === 'AGENT_ID' ? 'Agent ID ' + esc(lic.wipeRequest.targetAgentId || '') : 'Full License'} (${new Date(lic.wipeRequest.requestedAt || Date.now()).toLocaleString()})`
+          : `<strong>Owner Direct Wipe</strong> (no user request required)`;
+        $('wipeModalMeta').innerHTML = `Licensee: <strong>${esc(lic.agentLabel || lic.agentName || lic.id)}</strong><br>${reqInfo}`;
+      }
+      const allIds = Array.from(new Set([
+        ...(Array.isArray(lic.allowedAgentIds) ? lic.allowedAgentIds : []),
+        ...(lic.primaryDopId ? [lic.primaryDopId] : []),
+        ...(hasReq && lic.wipeRequest.targetAgentId ? [lic.wipeRequest.targetAgentId] : [])
+      ].filter(Boolean)));
+      const idSel = $('wipeTargetIdSelect');
+      if (idSel) {
+        idSel.innerHTML = allIds.length
+          ? allIds.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join('')
+          : '<option value="">— No locked IDs listed (type manually below) —</option>';
+      }
+      if ($('wipeTargetIdManual')) $('wipeTargetIdManual').value = '';
+      if ($('wipeScopeSelect')) {
+        const prefScope = hasReq && lic.wipeRequest.scope === 'AGENT_ID' ? 'AGENT_ID' : 'ALL';
+        $('wipeScopeSelect').value = prefScope;
+        if ($('wipeTargetIdRow')) $('wipeTargetIdRow').classList.toggle('hidden', prefScope !== 'AGENT_ID');
+        if (prefScope === 'AGENT_ID' && lic.wipeRequest.targetAgentId && idSel) {
+          idSel.value = lic.wipeRequest.targetAgentId;
+        }
+      }
+      if ($('wipeDataModal')) $('wipeDataModal').classList.remove('hidden');
+    }
+
+    if ($('wipeScopeSelect')) {
+      $('wipeScopeSelect').addEventListener('change', () => {
+        if ($('wipeTargetIdRow')) {
+          $('wipeTargetIdRow').classList.toggle('hidden', $('wipeScopeSelect').value !== 'AGENT_ID');
+        }
+      });
+    }
+    const closeWipeModal = () => { if ($('wipeDataModal')) $('wipeDataModal').classList.add('hidden'); activeWipeLic = null; };
+    if ($('closeWipeModalBtn')) $('closeWipeModalBtn').addEventListener('click', closeWipeModal);
+    if ($('cancelWipeModalBtn')) $('cancelWipeModalBtn').addEventListener('click', closeWipeModal);
+    if ($('confirmWipeExecuteBtn')) {
+      $('confirmWipeExecuteBtn').addEventListener('click', async () => {
+        if (!activeWipeLic) return;
+        const key = activeWipeLic.id;
+        const scope = $('wipeScopeSelect')?.value === 'AGENT_ID' ? 'AGENT_ID' : 'ALL';
+        const targetAgentId = scope === 'AGENT_ID'
+          ? String(($('wipeTargetIdManual')?.value || $('wipeTargetIdSelect')?.value || '')).trim().toUpperCase()
+          : '';
+        if (scope === 'AGENT_ID' && !targetAgentId) {
+          showToast('Select or type the specific Agent ID to wipe.');
+          return;
+        }
+        const scopeDesc = scope === 'AGENT_ID' ? `Agent ID ${targetAgentId}` : 'FULL LICENSE (All Agent IDs)';
+        if (!confirm(`Confirm remote data wipe for ${key} (${scopeDesc})?`)) return;
+        const wipeCmd = {
+          id: 'WIPE_' + Date.now(),
+          scope,
+          targetAgentId,
+          issuedAt: Date.now(),
+          issuedBy: String((currentUser && currentUser.email) || '')
+        };
+        try {
+          await updateDoc(doc(db, 'licenses', key), {
+            wipeCommand: wipeCmd,
+            wipeRequest: { status: 'APPROVED', approvedAt: Date.now(), approvedBy: wipeCmd.issuedBy },
+            updatedAt: Date.now()
+          });
+          await logAdminActivity('DATA_WIPE', key, `Issued remote wipe command (${scopeDesc})`);
+          closeWipeModal();
+          showToast(`Data wipe command queued for ${key} (${scopeDesc})`);
+          await loadAllData();
+        } catch (err) {
+          showToast('Wipe command failed: ' + (err.code || err.message));
+        }
+      });
+    }
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
@@ -1505,6 +1785,7 @@
         renderBroadcastsTab();
         renderSelectorsTab();
         renderNotifications();
+        if (isCurrentUserOwner()) loadActivityLogs(true);
       } catch (err) {
         console.error(err);
         showToast('Firestore read error: check Admin UID in Rules (' + (err.code || err.message) + ')');
@@ -1523,9 +1804,26 @@
           if (dLeft <= 7) expiring++;
         }
       });
+      let commRatePct = 4;
+      if (remoteConfig && remoteConfig.selectorsJson) {
+        try {
+          const p = typeof remoteConfig.selectorsJson === 'string' ? JSON.parse(remoteConfig.selectorsJson) : remoteConfig.selectorsJson;
+          if (p && p.adminLimits && Number(p.adminLimits.commissionRatePct) > 0) commRatePct = Number(p.adminLimits.commissionRatePct);
+        } catch (_e) {}
+      }
+      const curMonthPrefix = today.slice(0, 7);
       const todayUse = usageRows.filter(u => u.date === today);
+      const monthUse = usageRows.filter(u => String(u.date || '').startsWith(curMonthPrefix));
       const tLots = todayUse.reduce((s, u) => s + Number(u.lotsCount || 0), 0);
-      const tAmt = todayUse.reduce((s, u) => s + Number(u.totalAmountInr || 0), 0);
+      const tAmtUsage = todayUse.reduce((s, u) => s + Number(u.totalAmountInr || 0), 0);
+      const tPendingLic = licenses.reduce((s, l) => s + Number(l.todayPendingVolumeInr || 0), 0);
+      const tAmt = Math.max(tAmtUsage, tPendingLic);
+      const mVolUsage = monthUse.reduce((s, u) => s + Number(u.totalAmountInr || 0), 0);
+      const mVolLic = licenses.reduce((s, l) => s + (l.commissionMonthKey === curMonthPrefix ? Number(l.monthPaidVolumeInr || 0) : 0), 0);
+      const mVol = Math.max(mVolUsage, mVolLic);
+      const mComm = Math.round(mVol * (commRatePct / 100));
+      const tCommPending = Math.round(tPendingLic * (commRatePct / 100));
+
       const openDiag = diagnostics.filter(d => (d.status || 'OPEN') === 'OPEN').length;
       const pendPay = payments.filter(p => (p.status || 'PENDING') === 'PENDING').length;
 
@@ -1533,6 +1831,9 @@
       $('kpiExpiring').textContent = String(expiring);
       $('kpiTodayLots').textContent = String(tLots);
       $('kpiTodayAmt').textContent = formatINR(tAmt);
+      if ($('kpiCommPct')) $('kpiCommPct').textContent = String(commRatePct);
+      if ($('kpiMonthCommTotal')) $('kpiMonthCommTotal').textContent = formatINR(mComm);
+      if ($('kpiMonthVolSub')) $('kpiMonthVolSub').textContent = `Vol: ${formatINR(mVol)} · Today (Not Paid): ${formatINR(tCommPending)}`;
       $('kpiOpenDiag').textContent = String(openDiag);
       $('kpiPendingUpi').textContent = String(pendPay);
 
@@ -1617,6 +1918,11 @@
         const isTrial = String(l.plan || '').toUpperCase() === 'TRIAL';
         const hasPinReq = Number(l.pinResetRequestedAt || 0) > 0;
         const pinApproved = !!l.pinResetApproved;
+        const hasWipeReq = !!(l.wipeRequest && l.wipeRequest.status === 'PENDING');
+        const wipeEnabled = isOwnerNow || hasWipeReq;
+        const wipeTitle = hasWipeReq
+          ? `User requested ${l.wipeRequest.scope === 'AGENT_ID' ? 'Agent ID ' + (l.wipeRequest.targetAgentId || '') : 'Full License'} wipe — click to execute`
+          : (isOwnerNow ? 'Owner override: wipe full license or specific Agent ID anytime' : 'Disabled until user submits a formal wipe request from Settings');
         const pillCls = isSusp || isExp ? 'pill-bad' : (isTrial ? 'pill-blue' : (dLeft <= 7 ? 'pill-warn' : 'pill-ok'));
         const stLabel = isSusp ? 'SUSPENDED' : (isExp ? 'EXPIRED' : (isTrial ? `TRIAL · ${dLeft}d left` : `${l.status} · ${dLeft}d left`));
         const idsBound = Array.isArray(l.allowedAgentIdHashes) ? l.allowedAgentIdHashes.length : 0;
@@ -1628,7 +1934,18 @@
           : (isOwnerNow ? 'Owner emergency PIN reset (no user request pending)' : 'Disabled until user taps Forgot PIN');
 
         const contactBits = [];
-        if (l.primaryDopId) contactBits.push(`DOP ID: <strong>${esc(l.primaryDopId)}</strong>`);
+        const allIds = Array.isArray(l.allowedAgentIds) && l.allowedAgentIds.length > 0
+          ? l.allowedAgentIds
+          : (l.primaryDopId ? [l.primaryDopId] : []);
+        if (allIds.length > 0) {
+          contactBits.push(`Locked IDs (${allIds.length}/${l.maxAgentIds || 1}): ` + allIds.map(id => `<code style="background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-weight:700;">${esc(id)}</code>`).join(' '));
+        }
+        const licMonthVol = Number(l.monthPaidVolumeInr || 0);
+        const licMonthComm = Number(l.monthTentativeCommissionInr || 0);
+        const licTodayComm = Number(l.todayTentativeCommissionInr || 0);
+        if (licMonthVol > 0 || licMonthComm > 0 || licTodayComm > 0) {
+          contactBits.push(`Month Paid: <strong>${formatINR(licMonthVol)}</strong> (Comm: <strong>${formatINR(licMonthComm)}</strong>) · Today (Not Paid): <span style="opacity:0.7;">${formatINR(licTodayComm)}</span>`);
+        }
         if (l.agentMobile) contactBits.push(`Mob: ${esc(l.agentMobile)}`);
         if (l.agentWhatsapp && l.agentWhatsapp !== l.agentMobile) contactBits.push(`WA: ${esc(l.agentWhatsapp)}`);
         if (l.agentEmail) contactBits.push(esc(l.agentEmail));
@@ -1644,6 +1961,7 @@
                   ${l.idPolicy === 'MULTI' ? `Multi-ID (max ${l.maxAgentIds || 3})` : 'Single-ID'}
                 </span>
                 ${hasPinReq ? '<span class="pill pill-warn" style="margin-left:4px;">🔑 PIN Reset Requested</span>' : ''}
+                ${hasWipeReq ? `<span class="pill pill-bad" style="margin-left:4px;">🧹 Wipe Requested (${esc(l.wipeRequest.scope === 'AGENT_ID' ? (l.wipeRequest.targetAgentId || 'ID') : 'FULL')})</span>` : ''}
                 ${!hasPinReq && pinApproved ? '<span class="pill pill-ok" style="margin-left:4px;">✓ PIN Reset Approved</span>' : ''}
                 <div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(displayName)}</div>
                 <div class="meta-line">
@@ -1661,6 +1979,7 @@
                 <button class="btn small" data-toggle-policy="${esc(l.id)}">${l.idPolicy === 'MULTI' ? 'Set Single-ID' : 'Set Multi-ID'}</button>
                 <button class="btn small" data-reset-dev="${esc(l.id)}">Reset Devices</button>
                 <button class="btn small ${hasPinReq && resetPinEnabled ? 'teal' : ''}" data-reset-pin="${esc(l.id)}" title="${esc(resetPinTitle)}" ${resetPinEnabled ? '' : 'disabled style="opacity:0.42;cursor:not-allowed;"'}>Reset PIN</button>
+                <button class="btn small ${hasWipeReq ? 'danger' : ''}" data-open-wipe="${esc(l.id)}" title="${esc(wipeTitle)}" ${wipeEnabled ? '' : 'disabled style="opacity:0.38;cursor:not-allowed;"'}>🧹 Wipe Data</button>
                 <button class="btn small" data-edit-lic="${esc(l.id)}">Edit</button>
                 <button class="btn small ${isSusp ? 'teal' : 'danger'}" data-toggle-susp="${esc(l.id)}">${isSusp ? 'Activate' : 'Suspend'}</button>
               </div>
@@ -1690,6 +2009,12 @@
       $('fExpiresAt').value = existing ? (existing.expiresAt || addDaysStr(todayStr(), 30)) : addDaysStr(todayStr(), 30);
       $('fIdPolicy').value = existing ? (existing.idPolicy || 'SINGLE') : 'SINGLE';
       $('fMaxIds').value = existing ? (existing.maxAgentIds || 1) : 1;
+      if ($('fAllowedDopIds')) {
+        const listIds = existing && Array.isArray(existing.allowedAgentIds) && existing.allowedAgentIds.length
+          ? existing.allowedAgentIds
+          : (existing && existing.primaryDopId ? [existing.primaryDopId] : []);
+        $('fAllowedDopIds').value = listIds.join('\n');
+      }
       $('fNotes').value = existing ? (existing.notes || '') : '';
 
       const telBox = $('licTelemetryBox');
@@ -1739,9 +2064,32 @@
       const policy = $('fIdPolicy').value;
       const maxIds = policy === 'SINGLE' ? 1 : Math.max(2, parseInt($('fMaxIds').value, 10) || 3);
       const existing = licenses.find(l => l.id === key);
+      const normDopId = (raw) => {
+        const c = String(raw || '').trim().toUpperCase();
+        if (!c) return '';
+        return /^MI[A-Z0-9]+$/i.test(c) ? ('DOP.' + c) : c;
+      };
+      const sha256HexAdmin = async (str) => {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      };
+      const primId = normDopId($('fPrimaryDopId') ? $('fPrimaryDopId').value : (existing && existing.primaryDopId));
+      const rawAllowed = ($('fAllowedDopIds') ? $('fAllowedDopIds').value : '').split(/[\n,;]+/).map(normDopId).filter(Boolean);
+      const allowedIds = [];
+      if (primId) allowedIds.push(primId);
+      rawAllowed.forEach(id => { if (id && !allowedIds.includes(id)) allowedIds.push(id); });
+      const cappedAllowedIds = allowedIds.slice(0, maxIds);
+      const computedHashes = [];
+      for (const id of cappedAllowedIds) {
+        const h = await sha256HexAdmin(id);
+        if (!computedHashes.includes(h)) computedHashes.push(h);
+      }
+      const finalHashes = computedHashes.length > 0 ? computedHashes : (existing ? (existing.allowedAgentIdHashes || []) : []);
+
       const payload = {
         agentLabel: $('fAgentLabel').value.trim(),
-        primaryDopId: ($('fPrimaryDopId') ? $('fPrimaryDopId').value.trim().toUpperCase() : (existing && existing.primaryDopId) || ''),
+        primaryDopId: primId || cappedAllowedIds[0] || '',
+        allowedAgentIds: cappedAllowedIds,
         agentEmail: ($('fAgentEmail') ? $('fAgentEmail').value.trim() : (existing && existing.agentEmail) || ''),
         agentMobile: ($('fAgentMobile') ? $('fAgentMobile').value.trim() : (existing && existing.agentMobile) || ''),
         agentWhatsapp: ($('fAgentWhatsapp') ? $('fAgentWhatsapp').value.trim() : (existing && existing.agentWhatsapp) || ''),
@@ -1752,7 +2100,7 @@
         allowMultiId: maxIds > 1,
         maxAgentIds: maxIds,
         notes: $('fNotes').value.trim(),
-        allowedAgentIdHashes: existing ? (existing.allowedAgentIdHashes || []) : [],
+        allowedAgentIdHashes: finalHashes,
         boundDevices: existing ? (existing.boundDevices || {}) : {},
         createdAt: existing ? (existing.createdAt || Date.now()) : Date.now(),
         updatedAt: Date.now()
@@ -1823,6 +2171,7 @@
             pinResetRequestedAt: 0,
             updatedAt: Date.now()
           });
+          await logAdminActivity('PIN_RESET', key, hasPinReq ? 'Approved user Forgot PIN request' : 'Owner emergency PIN reset');
           showToast(`PIN reset approved for ${key}`);
           await loadAllData();
         } catch (err) {
@@ -1835,8 +2184,16 @@
         const key = rstBtn.dataset.resetDev;
         if (!confirm(`Reset bound Phone/PC slots for ${key}? The agent can re-activate on a new device.`)) return;
         await updateDoc(doc(db, 'licenses', key), { boundDevices: {}, updatedAt: Date.now() });
+        await logAdminActivity('DEVICE_RESET', key, 'Cleared bound Phone/PC device slots');
         showToast(`Device slots cleared for ${key}`);
         await loadAllData();
+        return;
+      }
+      const wipeBtn = e.target.closest('[data-open-wipe]');
+      if (wipeBtn) {
+        if (wipeBtn.disabled) return;
+        const lic = licenses.find(l => l.id === wipeBtn.dataset.openWipe);
+        if (lic) openWipeDataModal(lic);
         return;
       }
       const editBtn = e.target.closest('[data-edit-lic]');
@@ -2120,6 +2477,22 @@
           ts: Number(p.submittedAt || Date.now()),
           refId: p.id,
           licenseKey: p.licenseKey
+        });
+      });
+      // 1b. Formal Data Wipe Requests
+      licenses.filter(l => l.wipeRequest && l.wipeRequest.status === 'PENDING').forEach(l => {
+        const sc = l.wipeRequest.scope === 'AGENT_ID' ? `Agent ID ${l.wipeRequest.targetAgentId || ''}` : 'Full License';
+        items.push({
+          id: 'wipe_' + l.id,
+          type: 'WIPE',
+          cls: 'type-diag',
+          badge: '🧹 DATA WIPE',
+          pillCls: 'pill-bad',
+          title: `${l.agentLabel || l.agentName || l.id} requested Fresh Start Wipe (${sc})`,
+          meta: `Key: ${l.id} · Requested ${l.wipeRequest.requestedAt ? new Date(l.wipeRequest.requestedAt).toLocaleString() : ''}`,
+          ts: Number(l.wipeRequest.requestedAt || Date.now()),
+          refId: l.id,
+          licenseKey: l.id
         });
       });
       // 2. PIN Reset Requests
@@ -2741,6 +3114,9 @@
       const lim = (parsedObj && parsedObj.adminLimits) || { cashLotLimit: 20000, maxLotsPerSession: 5 };
       if ($('cfgCashLimit')) $('cfgCashLimit').value = String(lim.cashLotLimit || 20000);
       if ($('cfgMaxLots')) $('cfgMaxLots').value = String(lim.maxLotsPerSession || 5);
+      if ($('cfgCommissionRatePct')) $('cfgCommissionRatePct').value = String(lim.commissionRatePct || 4);
+      if ($('cfgOldLotsRetentionDays')) $('cfgOldLotsRetentionDays').value = String(lim.oldLotsRetentionDays || 60);
+      if ($('cfgOldLotsCoolingOffDays')) $('cfgOldLotsCoolingOffDays').value = String(lim.oldLotsCoolingOffDays || 7);
 
       if (remoteConfig) {
         $('cfgVersion').value = remoteConfig.version || '3.1.0';
@@ -2783,9 +3159,15 @@
       }
       const cashLim = Math.max(1000, parseInt($('cfgCashLimit')?.value || '20000', 10) || 20000);
       const maxLots = Math.max(1, Math.min(20, parseInt($('cfgMaxLots')?.value || '5', 10) || 5));
+      const commPct = Math.max(0.5, Math.min(25, parseFloat($('cfgCommissionRatePct')?.value || '4') || 4));
+      const retDays = Math.max(7, Math.min(365, parseInt($('cfgOldLotsRetentionDays')?.value || '60', 10) || 60));
+      const coolDays = Math.max(1, Math.min(60, parseInt($('cfgOldLotsCoolingOffDays')?.value || '7', 10) || 7));
       parsed.adminLimits = Object.assign({}, parsed.adminLimits || {}, {
         cashLotLimit: cashLim,
-        maxLotsPerSession: maxLots
+        maxLotsPerSession: maxLots,
+        commissionRatePct: commPct,
+        oldLotsRetentionDays: retDays,
+        oldLotsCoolingOffDays: coolDays
       });
       $('cfgSelectorsJson').value = JSON.stringify(parsed, null, 2);
       await setDoc(doc(db, 'config', 'selectors'), {
