@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Privacy Policy — DOP RD Lot Assistant</title>
+  <style>
+    :root { --ink: #0f172a; --muted: #475569; --accent: #dc2626; --amber: #f59e0b; --bg: #f8fafc; --card: #ffffff; --border: #e2e8f0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.65; }
+    .wrap { max-width: 780px; margin: 36px auto; padding: 0 18px 48px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 32px 34px; box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05); }
+    .badge { display: inline-block; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #991b1b; background: #fee2e2; border: 1px solid #fecaca; border-radius: 999px; padding: 3px 10px; margin-bottom: 10px; }
+    h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    .meta { color: var(--muted); font-size: 13.5px; margin: 0 0 22px; }
+    .notice { background: #fffbeb; border: 1px solid #fde68a; border-left: 4px solid var(--amber); border-radius: 10px; padding: 13px 16px; font-size: 13.5px; color: #78350f; margin-bottom: 22px; }
+    h2 { font-size: 17px; margin: 24px 0 8px; color: var(--ink); border-bottom: 1px solid var(--border); padding-bottom: 5px; }
+    p, li { font-size: 14.5px; color: #334155; }
+    ul { padding-left: 20px; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <span class="badge">Privacy Policy</span>
+      <h1>DOP RD Lot Assistant</h1>
+      <p class="meta">Effective Date: December 15, 2026 · Applies to Microsoft Edge Extension &amp; Companion Android App</p>
+
+      <div class="notice">
+        <strong>Independent Tool Disclaimer:</strong> DOP RD Lot Assistant is an independent, unofficial productivity utility built for MPKBY RD Agents. It is <strong>not affiliated with, endorsed by, or officially connected to India Post or the Department of Posts, Government of India</strong>.
+      </div>
+
+      <h2>1. Data Stored Strictly on Your Device</h2>
+      <p>All operational RD portfolio data—including synced Master Account Lists, customer names, account numbers, short codes, lot schedules, cash tallies, customer ledgers, and archived official XLS files—is stored <strong>exclusively in your browser's local storage</strong> (<code>chrome.storage.local</code>) or your device's local folder. We never upload, view, sell, or store customer RD account records on developer servers.</p>
+
+      <h2>2. Optional Google Drive Backup (Your Own Private Drive)</h2>
+      <p>If you choose to enable Google Drive Cloud Sync, the extension uses Google OAuth (<code>https://www.googleapis.com/auth/drive.appdata</code>) solely to save and restore an encrypted/isolated backup JSON inside your own private Google Drive App Data folder. The extension cannot see or access any other files in your Google Drive.</p>
+
+      <h2>3. Portal Credentials &amp; Security</h2>
+      <p>Your India Post Agent Portal sign-on password and CAPTCHA are entered directly by you and transmitted only to <code>https://dopagent.indiapost.gov.in/</code>. We never log or transmit your portal password to any third-party server. Your 4-digit local dashboard lock PIN is protected using PBKDF2-SHA256 cryptographic hashing.</p>
+
+      <h2>4. License &amp; Minimal Telemetry</h2>
+      <p>To manage access licenses, device binding, and remote selector updates when the portal UI changes, the extension communicates with our Firebase Firestore control plane solely for:</p>
+      <ul>
+        <li>License key status, plan expiry, and SHA-256 hashed device/agent identifiers.</li>
+        <li>Non-personal aggregate usage counts and diagnostic error codes (zero customer PII).</li>
+      </ul>
+
+      <h2>5. Browser Permissions Used</h2>
+      <ul>
+        <li><strong>storage &amp; unlimitedStorage:</strong> Save Master Lists, Short Codes, and Old Lots locally on your computer.</li>
+        <li><strong>tabs &amp; host permission (dopagent.indiapost.gov.in):</strong> Interact with the active India Post Agent Portal tab when you trigger Master Sync, Lot Execution, or XLS report retrieval.</li>
+        <li><strong>downloads:</strong> Save official DoP XLS installment reports directly to your local <code>Downloads/DOP-RD-Lots/</code> folder.</li>
+        <li><strong>identity:</strong> Optional Google Sign-In and private Google Drive App Data backup.</li>
+        <li><strong>alarms:</strong> Optional keep-alive ping during active portal sessions.</li>
+      </ul>
+
+      <h2>6. Data Deletion &amp; Contact</h2>
+      <p>You can erase all local data at any time from <strong>Settings &amp; Backup</strong> inside the extension or by uninstalling the extension. For license or privacy inquiries, contact: <a href="mailto:nitinpatel.vu@gmail.com">nitinpatel.vu@gmail.com</a>.</p>
+
+      <footer>© 2026 DOP RD Lot Assistant · Independent Productivity Tool</footer>
+    </div>
+  </div>
+</body>
+</html>
