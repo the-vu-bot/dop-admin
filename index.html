@@ -565,7 +565,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.2</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.3</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -655,7 +655,10 @@
             <h2>Agent Licenses &amp; ID Policy</h2>
             <div class="subtitle">Control Single-ID vs Multi-ID, device slots, and expiry dates</div>
           </div>
-          <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
+          <div class="btn-row">
+            <button id="syncAuthIndexesBtn" type="button" class="btn small" title="Rebuild email &amp; mobile login lookup indexes for all licenses">🔄 Sync Login Indexes</button>
+            <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
+          </div>
         </div>
         <div class="filter-row">
           <button id="licNotifBellBtn" type="button" class="notif-bell-btn" title="Open All Notices & Quick Actions">🔔 <span id="licNotifCount" class="notif-badge hidden">0</span></button>
@@ -2116,10 +2119,90 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         updatedAt: Date.now()
       };
       await setDoc(doc(db, 'licenses', key), payload, { merge: true });
+      await syncAuthIndexForLicense(key, payload);
       $('licModal').classList.add('hidden');
-      showToast(existing ? `Updated ${key}` : `Issued ${key}`);
+      showToast(existing ? `Updated ${key} & synced login index` : `Issued ${key} & synced login index`);
       await loadAllData();
     });
+
+    async function sha256HexAuthIndex(str) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function normalizeMobileForIndex(raw) {
+      let digits = String(raw || '').replace(/\D+/g, '');
+      if (digits.length === 12 && digits.startsWith('91')) digits = digits.slice(2);
+      if (digits.length === 11 && digits.startsWith('0')) digits = digits.slice(1);
+      return digits;
+    }
+    async function syncAuthIndexForLicense(key, licData) {
+      if (!key || !licData) return 0;
+      const now = Date.now();
+      const dopIdHashes = Array.isArray(licData.allowedAgentIdHashes) ? licData.allowedAgentIdHashes.filter(Boolean) : [];
+      const email = String(licData.agentEmail || '').trim().toLowerCase();
+      const mobile = normalizeMobileForIndex(licData.agentMobile || '');
+      let count = 0;
+      if (email && email.includes('@')) {
+        const eHash = await sha256HexAuthIndex('email:' + email);
+        await setDoc(doc(db, 'authIndex', eHash), {
+          licenseKey: key,
+          dopIdHashes,
+          type: 'email',
+          createdAt: licData.createdAt || now,
+          updatedAt: now
+        }, { merge: true });
+        count++;
+      }
+      if (mobile && mobile.length >= 10) {
+        const mHash = await sha256HexAuthIndex('mobile:' + mobile);
+        await setDoc(doc(db, 'authIndex', mHash), {
+          licenseKey: key,
+          dopIdHashes,
+          type: 'mobile',
+          createdAt: licData.createdAt || now,
+          updatedAt: now
+        }, { merge: true });
+        count++;
+      }
+      return count;
+    }
+    if ($('syncAuthIndexesBtn')) {
+      $('syncAuthIndexesBtn').addEventListener('click', async () => {
+        const btn = $('syncAuthIndexesBtn');
+        const origText = btn.textContent;
+        btn.disabled = true;
+        btn.textContent = 'Syncing...';
+        try {
+          // Sort so TRIAL/expired are written first and ACTIVE/LIFETIME win any shared email/mobile
+          const planRank = (l) => {
+            const st = String(l.status || '').toUpperCase();
+            const pl = String(l.plan || '').toUpperCase();
+            if (st === 'SUSPENDED') return 0;
+            if (pl === 'TRIAL' || pl === 'TRIAL_7D') return 1;
+            if (pl === 'LIFETIME') return 3;
+            return 2;
+          };
+          const ordered = [...licenses].sort((a, b) => planRank(a) - planRank(b));
+          let idxCount = 0;
+          let licCount = 0;
+          for (const lic of ordered) {
+            const st = String(lic.status || '').toUpperCase();
+            if (st === 'SUSPENDED') continue;
+            const wrote = await syncAuthIndexForLicense(lic.id, lic);
+            if (wrote > 0) {
+              idxCount += wrote;
+              licCount++;
+            }
+          }
+          showToast(`Synced ${idxCount} login index(es) for ${licCount} license(s)`);
+        } catch (err) {
+          showToast('Index sync failed: ' + (err && err.message ? err.message : 'Unknown error'));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = origText;
+        }
+      });
+    }
 
     $('licensesList').addEventListener('click', async (e) => {
       const copyEl = e.target.closest('[data-copy-key]');
