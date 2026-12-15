@@ -565,7 +565,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.3</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.4</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -1993,6 +1993,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
                 <button class="btn small ${hasWipeReq ? 'danger' : ''}" data-open-wipe="${esc(l.id)}" title="${esc(wipeTitle)}" ${wipeEnabled ? '' : 'disabled style="opacity:0.38;cursor:not-allowed;"'}>🧹 Wipe Data</button>
                 <button class="btn small" data-edit-lic="${esc(l.id)}">Edit</button>
                 <button class="btn small ${isSusp ? 'teal' : 'danger'}" data-toggle-susp="${esc(l.id)}">${isSusp ? 'Activate' : 'Suspend'}</button>
+                ${isSusp && isOwnerNow ? `<button class="btn small danger" data-del-lic="${esc(l.id)}" title="Permanently delete this suspended license">🗑 Delete</button>` : ''}
               </div>
             </div>
           </div>
@@ -2301,6 +2302,43 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         await updateDoc(doc(db, 'licenses', key), { status: nextSt, updatedAt: Date.now() });
         showToast(`${key} marked ${nextSt}`);
         await loadAllData();
+        return;
+      }
+      const delBtn = e.target.closest('[data-del-lic]');
+      if (delBtn) {
+        if (!isCurrentUserOwner()) {
+          showToast('Only Owner can permanently delete licenses.');
+          return;
+        }
+        const key = delBtn.dataset.delLic;
+        const lic = licenses.find(l => l.id === key);
+        if (!lic || lic.status !== 'SUSPENDED') {
+          showToast('Suspend the license first before deleting.');
+          return;
+        }
+        const lbl = lic.agentLabel || lic.agentName || key;
+        if (!confirm(`Permanently delete suspended license ${key} (${lbl})? This cannot be undone.`)) return;
+        try {
+          // Clean up any authIndex entries that still point ONLY to this deleted key
+          const em = String(lic.agentEmail || '').trim().toLowerCase();
+          const mob = normalizeMobileForIndex(lic.agentMobile || '');
+          const hashesToCheck = [];
+          if (em && em.includes('@')) hashesToCheck.push(await sha256HexAuthIndex('email:' + em));
+          if (mob && mob.length >= 10) hashesToCheck.push(await sha256HexAuthIndex('mobile:' + mob));
+          for (const h of hashesToCheck) {
+            try {
+              const snap = await getDoc(doc(db, 'authIndex', h));
+              if (snap.exists() && snap.data().licenseKey === key) {
+                await deleteDoc(doc(db, 'authIndex', h));
+              }
+            } catch (_e) {}
+          }
+          await deleteDoc(doc(db, 'licenses', key));
+          showToast(`Deleted license ${key}`);
+          await loadAllData();
+        } catch (err) {
+          showToast('Delete failed: ' + (err && err.message ? err.message : 'Permission error'));
+        }
       }
     });
 
