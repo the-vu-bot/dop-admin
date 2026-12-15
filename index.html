@@ -356,6 +356,7 @@
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
       max-width: 92vw;
     }
+    .toast.hidden { display: none !important; }
     .empty-box {
       text-align: center;
       padding: 28px 14px;
@@ -565,7 +566,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.4</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.5</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -2099,8 +2100,10 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       }
       const finalHashes = computedHashes.length > 0 ? computedHashes : (existing ? (existing.allowedAgentIdHashes || []) : []);
 
+      const lblVal = $('fAgentLabel').value.trim();
       const payload = {
-        agentLabel: $('fAgentLabel').value.trim(),
+        agentLabel: lblVal,
+        agentName: lblVal,
         primaryDopId: primId || cappedAllowedIds[0] || '',
         allowedAgentIds: cappedAllowedIds,
         agentEmail: ($('fAgentEmail') ? $('fAgentEmail').value.trim() : (existing && existing.agentEmail) || ''),
@@ -2300,6 +2303,22 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const lic = licenses.find(l => l.id === key);
         const nextSt = lic.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED';
         await updateDoc(doc(db, 'licenses', key), { status: nextSt, updatedAt: Date.now() });
+        try {
+          if (nextSt === 'ACTIVE') {
+            await syncAuthIndexForLicense(key, Object.assign({}, lic, { status: 'ACTIVE' }));
+          } else {
+            // If another active license shares the same email/mobile, repoint authIndex to it
+            const em = String(lic.agentEmail || '').trim().toLowerCase();
+            const mob = normalizeMobileForIndex(lic.agentMobile || '');
+            const otherActive = licenses.find(o => o.id !== key && String(o.status || '').toUpperCase() !== 'SUSPENDED' && (
+              (em && String(o.agentEmail || '').trim().toLowerCase() === em) ||
+              (mob && mob.length >= 10 && normalizeMobileForIndex(o.agentMobile || '') === mob)
+            ));
+            if (otherActive) {
+              await syncAuthIndexForLicense(otherActive.id, otherActive);
+            }
+          }
+        } catch (_e) {}
         showToast(`${key} marked ${nextSt}`);
         await loadAllData();
         return;
