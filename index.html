@@ -567,7 +567,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.7</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.8</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -1755,6 +1755,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         ]), 12000);
         licenses = licSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         usageRows = useSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        window.__adminUsageRows = usageRows;
         diagnostics = diagSnap.docs.map(d => ({ id: d.id, ...d.data() }));
         payments = paySnap.docs.map(d => ({ id: d.id, ...d.data() }));
         remoteConfig = cfgSnap.exists() ? cfgSnap.data() : null;
@@ -2301,7 +2302,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       const profBtn = e.target.closest('[data-profile-lic]');
       if (profBtn) {
         const lic = licenses.find(l => l.id === profBtn.dataset.profileLic);
-        if (lic) openLicenseProfileModal(lic);
+        if (lic) openLicenseProfileModal(lic, usageRows);
         return;
       }
       const editBtn = e.target.closest('[data-edit-lic]');
@@ -3465,7 +3466,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.5.7: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.5.8: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;overflow:auto;">
       <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
@@ -3494,7 +3495,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const now = new Date();
         for (let i = 59; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
-          const key = d.toISOString().slice(0, 10);
+          const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const rec = (dailyStats && dailyStats[key]) || { amount: 0, lots: 0 };
           days.push({
             key,
@@ -3644,9 +3645,60 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           </div>`;
       }
 
-      window.openLicenseProfileModal = function (lic) {
+      const ADMIN_PINNED_EVENTS = new Set([
+        'CONSENT_GIVEN', 'CONSENT_WITHDRAWN', 'CLOUD_DATA_ERASED',
+        'LICENSE_ACTIVATED', 'DEVICE_RESET', 'PIN_RESET',
+        'REMOTE_WIPE', 'PLAN_RENEWED', 'ID_BOUND'
+      ]);
+
+      function buildReconciledStats(lic, allUsageRows) {
+        const daily = {};
+        if (lic.dailyLotStats && typeof lic.dailyLotStats === 'object') {
+          Object.keys(lic.dailyLotStats).forEach(k => {
+            const r = lic.dailyLotStats[k] || {};
+            daily[k] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
+          });
+        }
+        const rows = Array.isArray(allUsageRows) ? allUsageRows : (Array.isArray(window.__adminUsageRows) ? window.__adminUsageRows : []);
+        const licKey = String(lic.id || '').trim().toUpperCase();
+        rows.forEach(u => {
+          if (!u || String(u.licenseKey || '').trim().toUpperCase() !== licKey || !u.date) return;
+          const k = String(u.date).slice(0, 10);
+          const prev = daily[k] || { amount: 0, lots: 0 };
+          daily[k] = {
+            amount: Math.max(prev.amount, Number(u.totalAmountInr || 0)),
+            lots: Math.max(prev.lots, Number(u.lotsCount || 0))
+          };
+        });
+
+        const monthly = {};
+        if (lic.monthlyLotStats && typeof lic.monthlyLotStats === 'object') {
+          Object.keys(lic.monthlyLotStats).forEach(m => {
+            const r = lic.monthlyLotStats[m] || {};
+            monthly[m] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
+          });
+        }
+        const monthlyFromDaily = {};
+        Object.keys(daily).forEach(k => {
+          const mk = k.slice(0, 7);
+          if (!monthlyFromDaily[mk]) monthlyFromDaily[mk] = { amount: 0, lots: 0 };
+          monthlyFromDaily[mk].amount += Number(daily[k].amount || 0);
+          monthlyFromDaily[mk].lots += Number(daily[k].lots || 0);
+        });
+        Object.keys(monthlyFromDaily).forEach(mk => {
+          const prev = monthly[mk] || { amount: 0, lots: 0 };
+          monthly[mk] = {
+            amount: Math.max(prev.amount, monthlyFromDaily[mk].amount),
+            lots: Math.max(prev.lots, monthlyFromDaily[mk].lots)
+          };
+        });
+        return { daily, monthly };
+      }
+
+      window.openLicenseProfileModal = function (lic, allUsageRows) {
         const modal = document.getElementById('licProfileModal');
         if (!modal || !lic) return;
+        const reconciled = buildReconciledStats(lic, allUsageRows);
         const escFn = typeof esc === 'function' ? esc : (s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])));
         document.getElementById('licProfTitle').textContent = `👤 ${lic.agentLabel || lic.agentName || lic.id} · ${lic.id}`;
         document.getElementById('licProfSub').textContent = `Plan: ${lic.plan || 'MONTHLY'} · Status: ${lic.status || 'ACTIVE'} · Expires: ${lic.expiresAt || '—'} · App v${lic.appVersion || '—'}`;
@@ -3668,15 +3720,21 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const scLastSync = lic.scBackupUpdatedAt ? new Date(lic.scBackupUpdatedAt).toLocaleString('en-IN') : 'Never synced';
 
         const actLog = Array.isArray(lic.activityLog) ? lic.activityLog : [];
+        const pinnedCount = actLog.filter(ev => ev && (ev.pinned || ADMIN_PINNED_EVENTS.has(String(ev.type || '')))).length;
+        const rollingCount = actLog.length - pinnedCount;
         const actHtml = actLog.length === 0
           ? '<div style="font-size:12px;color:#64748b;padding:10px;">No major lifecycle events recorded yet (will populate automatically from v2.6.4+).</div>'
           : actLog.map(ev => {
               const dt = ev.ts ? new Date(ev.ts).toLocaleString('en-IN') : '—';
+              const isPinned = !!(ev && (ev.pinned || ADMIN_PINNED_EVENTS.has(String(ev.type || ''))));
+              const rowBg = isPinned ? 'background:#f8fafc;' : '';
+              const pillCls = isPinned ? 'pill-blue' : 'pill-slate';
+              const pinIcon = isPinned ? '📌 ' : '';
               return `
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;">
+                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;${rowBg}">
                   <div>
-                    <span class="pill pill-slate" style="font-size:10.5px;margin-right:6px;">${escFn(ev.type || 'EVENT')}</span>
-                    <span style="color:#0f172a;">${escFn(ev.summary || '')}</span>
+                    <span class="pill ${pillCls}" style="font-size:10.5px;margin-right:6px;">${pinIcon}${escFn(ev.type || 'EVENT')}</span>
+                    <span style="color:#0f172a;${isPinned ? 'font-weight:600;' : ''}">${escFn(ev.summary || '')}</span>
                   </div>
                   <div style="white-space:nowrap;color:#64748b;font-size:11px;">${escFn(dt)} · ${escFn(ev.platform || '')}</div>
                 </div>`;
@@ -3705,11 +3763,11 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
               <div style="font-size:11px;color:#64748b;margin-top:3px;">Zero Customer PII (Salted SHA-256)</div>
             </div>
           </div>
-          ${renderDaily60dSvg(lic.dailyLotStats)}
-          ${renderMonthly6mSvg(lic.monthlyLotStats)}
+          ${renderDaily60dSvg(reconciled.daily)}
+          ${renderMonthly6mSvg(reconciled.monthly)}
           <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
             <div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13px;color:#0f172a;">
-              🕒 Major Activity History (Last ${actLog.length} / 40 Events)
+              🕒 Major Activity History (${pinnedCount} Permanent 📌 · ${rollingCount} Recent)
             </div>
             <div style="max-height:240px;overflow:auto;">${actHtml}</div>
           </div>
