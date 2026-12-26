@@ -564,6 +564,126 @@
     }
     .lic-tel-item span { display: block; font-size: 11px; color: var(--mute); font-weight: 600; }
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
+
+    /* =====================================================================
+       v1.6.0 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       ===================================================================== */
+    :root {
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --ink2: #334155;
+      --mute: #64748b;
+      --hair: rgba(15, 23, 42, 0.085);
+      --accent: #2563eb;
+      --accent-dark: #1d4ed8;
+      --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html {
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    body {
+      background:
+        radial-gradient(950px 420px at 85% -120px, rgba(37, 99, 235, 0.065), transparent 70%),
+        radial-gradient(700px 360px at 10% 110%, rgba(13, 148, 136, 0.05), transparent 70%),
+        var(--bg);
+    }
+    .kpi-val, .meta-line, .lot-mini-row, .key-chip {
+      font-variant-numeric: tabular-nums;
+    }
+    .topbar {
+      background: linear-gradient(135deg, #0b1222 0%, #0f172a 60%, #16223c 100%);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 6px 24px -8px rgba(15, 23, 42, 0.32);
+    }
+    .tab-bar {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: 14px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 10px -4px rgba(15, 23, 42, 0.08);
+    }
+    .tab-btn {
+      border-radius: 10px;
+      transition: background 0.16s var(--ease-ui), color 0.16s var(--ease-ui), box-shadow 0.18s var(--ease-ui);
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 14px -6px rgba(37, 99, 235, 0.55);
+    }
+    .kpi-card, .panel, .entity-card {
+      background: #ffffff;
+      border: 1px solid var(--hair);
+      border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -8px rgba(15, 23, 42, 0.08);
+      transition: box-shadow 0.2s var(--ease-ui), border-color 0.2s var(--ease-ui), transform 0.18s var(--ease-ui);
+    }
+    .kpi-card:hover, .entity-card:hover {
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05), 0 14px 28px -12px rgba(15, 23, 42, 0.14);
+      border-color: rgba(37, 99, 235, 0.2);
+    }
+    .btn {
+      border-radius: 10px;
+      transition: background 0.16s var(--ease-ui), border-color 0.16s var(--ease-ui), box-shadow 0.18s var(--ease-ui), transform 0.12s var(--ease-ui);
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(0) scale(0.985);
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 12px -4px rgba(37, 99, 235, 0.45);
+    }
+    .btn.teal {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      border-color: #0f766e;
+    }
+    input[type="text"], input[type="password"], input[type="number"], input[type="email"], input[type="date"], select, textarea {
+      border-radius: 10px;
+      transition: border-color 0.16s var(--ease-ui), box-shadow 0.18s var(--ease-ui);
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3.5px rgba(37, 99, 235, 0.14);
+    }
+    @keyframes adminModalPopIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+    }
+    .modal-card {
+      border-radius: 18px;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 28px 64px -16px rgba(15, 23, 42, 0.34);
+      animation: adminModalPopIn 0.18s var(--ease-ui);
+    }
+    .modal-head {
+      background: linear-gradient(180deg, #ffffff 0%, #fafcff 100%);
+      padding: 15px 20px;
+    }
+    .toast {
+      border-radius: 12px;
+      box-shadow: 0 16px 36px -10px rgba(15, 23, 42, 0.35);
+    }
+    .login-card {
+      border-radius: 20px;
+      box-shadow: 0 24px 60px -15px rgba(15, 23, 42, 0.25);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
   </style>
 </head>
 <body>
@@ -596,7 +716,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.9</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.0</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -1582,7 +1702,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.5.9',
+          appVer: 'v1.6.0',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -3545,7 +3665,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.5.9: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.0: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;">
       <div class="modal-head">
@@ -3869,7 +3989,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.5.9: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.0: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -3885,7 +4005,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.5.9: Global ESC key closes any open Admin Panel modal
+      // v1.6.0: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
