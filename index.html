@@ -327,17 +327,46 @@
       width: 100%;
       max-width: 500px;
       max-height: 90vh;
-      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
       background: #fff;
-      border-radius: 14px;
-      padding: 18px;
+      border-radius: 16px;
+      padding: 0;
       box-shadow: 0 24px 50px rgba(0, 0, 0, 0.25);
     }
     .modal-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      gap: 10px;
+      flex-shrink: 0;
+      padding: 14px 20px;
+      margin-bottom: 0;
+      background: #fff;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .modal-scroll-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 20px 20px;
+      scrollbar-width: thin;
+      scrollbar-color: #cbd5e1 transparent;
+    }
+    .modal-scroll-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .modal-scroll-body::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .modal-scroll-body::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+    .modal-scroll-body::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
     }
 
     /* Toast */
@@ -567,7 +596,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.5.8</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.5.9</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -1525,6 +1554,52 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     let activityLogs = [];
     let activeWipeLic = null;
 
+    const MIRRORED_LIC_ACTIVITY_MAP = {
+      DEVICE_RESET: 'DEVICE_RESET',
+      PIN_RESET: 'PIN_RESET',
+      DATA_WIPE: 'REMOTE_WIPE',
+      REMOTE_WIPE: 'REMOTE_WIPE',
+      PLAN_RENEWED: 'PLAN_RENEWED',
+      UPI_APPROVED: 'PLAN_RENEWED',
+      LICENSE_EXTENDED: 'PLAN_RENEWED'
+    };
+    const LIC_PINNED_SET = new Set([
+      'CONSENT_GIVEN', 'CONSENT_WITHDRAWN', 'CLOUD_DATA_ERASED',
+      'LICENSE_ACTIVATED', 'DEVICE_RESET', 'PIN_RESET',
+      'REMOTE_WIPE', 'PLAN_RENEWED', 'ID_BOUND'
+    ]);
+
+    async function mirrorAdminEventToLicense(licKey, eventType, summary) {
+      const key = String(licKey || '').trim().toUpperCase();
+      if (!key || !/^DOP-[A-Z0-9-]+$/.test(key)) return;
+      try {
+        const snap = await getDoc(doc(db, 'licenses', key));
+        if (!snap.exists()) return;
+        const data = snap.data() || {};
+        const list = Array.isArray(data.activityLog) ? data.activityLog.map(ev => Object.assign({}, ev)) : [];
+        const now = Date.now();
+        list.unshift({
+          ts: now,
+          type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
+          platform: 'ADMIN',
+          appVer: 'v1.5.9',
+          summary: String(summary || '').slice(0, 180),
+          pinned: true
+        });
+        const pinned = [];
+        const rolling = [];
+        for (const ev of list) {
+          if (ev && (ev.pinned || LIC_PINNED_SET.has(String(ev.type || '')))) {
+            pinned.push(Object.assign({}, ev, { pinned: true }));
+          } else if (ev) {
+            rolling.push(ev);
+          }
+        }
+        const nextLog = pinned.concat(rolling.slice(0, 30)).sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0));
+        await updateDoc(doc(db, 'licenses', key), { activityLog: nextLog, updatedAt: now });
+      } catch (_e) {}
+    }
+
     async function logAdminActivity(action, target, details) {
       try {
         const actorEmail = String((currentUser && currentUser.email) || 'unknown').toLowerCase();
@@ -1540,6 +1615,10 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           actorRole,
           createdAt: Date.now()
         });
+        const mirroredType = MIRRORED_LIC_ACTIVITY_MAP[String(action || '').toUpperCase()];
+        if (mirroredType && target) {
+          await mirrorAdminEventToLicense(target, mirroredType, `${details || action} (by ${actorName})`);
+        }
       } catch (_e) {
         // Non-blocking audit write
       }
@@ -3466,17 +3545,17 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.5.8: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.5.9: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
-    <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;overflow:auto;">
-      <div class="modal-head" style="display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+    <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;">
+      <div class="modal-head">
         <div>
           <h3 id="licProfTitle" style="margin:0;font-size:17px;">License Profile</h3>
           <div id="licProfSub" style="font-size:12px;color:#64748b;margin-top:2px;"></div>
         </div>
         <button id="closeLicProfileBtn" class="btn small">✕ Close</button>
       </div>
-      <div id="licProfBody"></div>
+      <div id="licProfBody" class="modal-scroll-body"></div>
     </div>
   </div>
 
@@ -3692,6 +3771,14 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
             lots: Math.max(prev.lots, monthlyFromDaily[mk].lots)
           };
         });
+        if (lic.commissionMonthKey && Number(lic.monthPaidVolumeInr || 0) > 0) {
+          const cmk = String(lic.commissionMonthKey).slice(0, 7);
+          const curM = monthly[cmk] || { amount: 0, lots: 0 };
+          monthly[cmk] = {
+            amount: Math.max(curM.amount, Math.round(Number(lic.monthPaidVolumeInr || 0))),
+            lots: curM.lots
+          };
+        }
         return { daily, monthly };
       }
 
@@ -3781,6 +3868,33 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           document.getElementById('licProfileModal').classList.add('hidden');
         });
       }
+
+      // v1.5.9: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
+        if (card.querySelector(':scope > .modal-scroll-body')) return;
+        const head = card.querySelector(':scope > .modal-head');
+        if (!head) return;
+        const bodyWrap = document.createElement('div');
+        bodyWrap.className = 'modal-scroll-body';
+        let sib = head.nextSibling;
+        while (sib) {
+          const next = sib.nextSibling;
+          bodyWrap.appendChild(sib);
+          sib = next;
+        }
+        card.appendChild(bodyWrap);
+      });
+
+      // v1.5.9: Global ESC key closes any open Admin Panel modal
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
+        if (openModals.length > 0) {
+          const topModal = openModals[openModals.length - 1];
+          topModal.classList.add('hidden');
+          e.preventDefault();
+        }
+      });
     })();
   </script>
 </body>
