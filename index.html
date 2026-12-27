@@ -566,7 +566,7 @@
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
 
     /* =====================================================================
-       v1.6.2 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       v1.6.3 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
        ===================================================================== */
     :root {
       --bg: #f3f6fb;
@@ -685,7 +685,7 @@
     }
 
 
-    /* v1.6.2: Offline Lucide Icons & Smart Hold Tooltips */
+    /* v1.6.3: Offline Lucide Icons & Smart Hold Tooltips */
     .lucide-ic {
       width: 15px; height: 15px;
       stroke: currentColor; stroke-width: 1.9;
@@ -706,7 +706,7 @@
 
 
     /* =========================================================================
-       v1.6.2: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
+       v1.6.3: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
                FULL-CARD ACTION TINTS, COMPACT TOPBAR & KPI GRID SYMMETRY
        ========================================================================= */
     .sticky-chrome {
@@ -850,6 +850,236 @@
         grid-column: 1 / -1;
       }
     }
+
+    /* =========================================================================
+       v1.6.3: ICON-ONLY TOPBAR, COLLAPSIBLE DAILY USAGE CARDS, MODERN PROFILE GRAPHS
+       ========================================================================= */
+    .topbar-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(30, 41, 59, 0.9);
+      color: #f8fafc;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .topbar-icon-btn:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+    .topbar-icon-btn:active {
+      transform: scale(0.95);
+    }
+    .topbar-bell {
+      min-width: 36px;
+      height: 36px;
+      border-radius: 10px !important;
+      padding: 0 9px !important;
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    /* Smart Collapsible Daily Usage Cards */
+    .usage-card-smart {
+      padding: 13px 15px;
+    }
+    .usage-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .usage-card-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+    }
+    .usage-agent-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+      line-height: 1.25;
+    }
+    .usage-lic-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-family: ui-monospace, monospace;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .usage-lic-pill:hover {
+      background: #dbeafe;
+      border-color: #60a5fa;
+    }
+    .usage-amt-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .usage-amt-val {
+      color: var(--teal);
+      font-size: 17px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .usage-amt-meta {
+      font-size: 12px;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .usage-card-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .usage-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .usage-tag.date-tag {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+      font-family: ui-monospace, monospace;
+    }
+    .usage-tag.device-tag {
+      background: #f8fafc;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+    }
+    .usage-expand-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .usage-chev {
+      transition: transform 0.2s ease;
+    }
+    .usage-card-smart.expanded .usage-chev {
+      transform: rotate(180deg);
+    }
+    .usage-lot-drawer {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #e2e8f0;
+    }
+
+    /* Modernized Profile Modal Typography & Charts */
+    .prof-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .prof-info-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: #1e293b;
+    }
+    .prof-info-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: #334155;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+    }
+    .prof-chart-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .prof-chart-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .prof-chart-title {
+      font-weight: 700;
+      font-size: 14px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+    }
+    .prof-chart-tip {
+      font-size: 12px;
+      font-weight: 600;
+      color: #0369a1;
+      margin-top: 3px;
+    }
+    .prof-chart-stats {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+    .prof-range-pills {
+      display: inline-flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .prof-range-btn {
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .prof-range-btn.active {
+      background: #fff;
+      color: #1d4ed8;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
   </style>
 </head>
 <body>
@@ -883,7 +1113,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.6.2</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.3</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -893,8 +1123,8 @@
       </div>
       <div class="btn-row">
         <button id="topNotifBellBtn" type="button" class="notif-bell-btn topbar-bell" title="Actionable Notices & Alerts"><svg class="lucide-ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="topNotifCount" class="notif-badge hidden">0</span></button>
-        <button id="refreshAllBtn" class="btn small" style="background:#1e293b;color:#fff;border-color:#334155;">↻ Refresh</button>
-        <button id="logoutBtn" class="btn small" style="background:#334155;color:#fff;border-color:#475569;">Logout</button>
+        <button id="refreshAllBtn" type="button" class="topbar-icon-btn" data-tooltip="Refresh Data" aria-label="Refresh Data"><svg class="lucide-ic" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg></button>
+        <button id="logoutBtn" type="button" class="topbar-icon-btn" data-tooltip="Logout" aria-label="Logout"><svg class="lucide-ic" style="width:16px;height:16px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg></button>
       </div>
     </header>
 
@@ -1399,7 +1629,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     <div class="modal-card" style="max-width:640px;">
       <div class="modal-head">
         <div>
-          <h3 style="font-size:16px;">🔔 Notifications &amp; Quick Decisions</h3>
+          <h3 style="font-size:16px;display:flex;align-items:center;gap:6px;"><svg class="lucide-ic" style="width:17px;height:17px;color:var(--primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Notifications &amp; Quick Decisions</h3>
           <div class="meta-line">Tap any card to jump directly to its section, or resolve it in 1 click.</div>
         </div>
         <button id="closeNotifModalBtn" class="btn small">×</button>
@@ -1869,7 +2099,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.6.2',
+          appVer: 'v1.6.3',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -2251,6 +2481,9 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       return Array.isArray(currentAdminProfile && currentAdminProfile.permissions)
         && currentAdminProfile.permissions.includes('resetPin');
     }
+    window.isCurrentUserOwner = isCurrentUserOwner;
+    window.canCurrentUserResetPin = canCurrentUserResetPin;
+
     function adminSvg(name, size) {
       const s = size || 14;
       const paths = {
@@ -2929,23 +3162,31 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         host.innerHTML = `<div class="empty-box">No paid lot usage synced${df ? ' for ' + esc(df) : ''} yet.</div>`;
         return;
       }
-      host.innerHTML = rows.map(u => {
+      host.innerHTML = rows.map((u, idx) => {
         const breakdown = Array.isArray(u.lotBreakdown) ? u.lotBreakdown : [];
+        const plat = String(u.platform || 'ANDROID').toUpperCase();
+        const platIcon = plat.includes('ANDROID') ? adminSvg('phone', 12) : adminSvg('monitor', 12);
         return `
-          <div class="entity-card">
-            <div class="entity-top">
-              <div>
-                <strong>${esc(getAgentLabel(u.licenseKey))}</strong>
-                <span class="pill pill-blue" style="margin-left:6px;">${esc(u.licenseKey)}</span>
-                <span class="pill pill-slate" style="margin-left:4px;">${esc(u.date)} · ${esc(u.platform || 'ANDROID')}</span>
+          <div class="entity-card usage-card-smart" data-usage-idx="${idx}">
+            <div class="usage-card-head" data-toggle-usage="1">
+              <div class="usage-card-left">
+                <div class="usage-agent-name">${esc(getAgentLabel(u.licenseKey))}</div>
+                <button type="button" class="usage-lic-pill" data-open-lic-profile="${esc(u.licenseKey)}" title="Open License Profile">
+                  ${adminSvg('key', 11)}${esc(u.licenseKey)}
+                </button>
+                <div class="usage-amt-row">
+                  <strong class="usage-amt-val">${formatINR(u.totalAmountInr)}</strong>
+                  <span class="usage-amt-meta">${u.lotsCount || 0} lot(s) · ${u.totalAccounts || 0} AC(s)</span>
+                </div>
               </div>
-              <div style="text-align:right;font-family:ui-monospace,monospace;">
-                <strong style="color:var(--teal);font-size:15px;">${formatINR(u.totalAmountInr)}</strong>
-                <div class="meta-line">${u.lotsCount || 0} lot(s) · ${u.totalAccounts || 0} AC(s)</div>
+              <div class="usage-card-right">
+                <span class="usage-tag date-tag">${esc(u.date)}</span>
+                <span class="usage-tag device-tag">${platIcon}${esc(plat)}</span>
+                ${breakdown.length > 0 ? `<button type="button" class="usage-expand-btn" data-toggle-usage="1" aria-label="Toggle Lot History"><svg class="lucide-ic usage-chev" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>` : ''}
               </div>
             </div>
             ${breakdown.length > 0 ? `
-              <div class="lot-mini-list">
+              <div class="lot-mini-list usage-lot-drawer hidden">
                 ${breakdown.map((b, i) => `
                   <div class="lot-mini-row">
                     <span>Lot #${i + 1} · ${b.accountsCount || 0} AC(s) · ${esc(b.payMode || 'Cash')}</span>
@@ -2957,6 +3198,34 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           </div>
         `;
       }).join('');
+    }
+    if ($('usageList') && !$('usageList').dataset.wiredUsageClicks) {
+      $('usageList').dataset.wiredUsageClicks = '1';
+      $('usageList').addEventListener('click', (e) => {
+        const licBtn = e.target.closest('[data-open-lic-profile]');
+        if (licBtn) {
+          e.stopPropagation();
+          const key = licBtn.dataset.openLicProfile;
+          const lic = licenses.find(l => l.id === key);
+          if (lic && typeof window.openLicenseProfileModal === 'function') {
+            window.openLicenseProfileModal(lic, usageRows);
+          } else {
+            showToast('License profile not found for ' + key);
+          }
+          return;
+        }
+        const toggleEl = e.target.closest('[data-toggle-usage]');
+        if (toggleEl) {
+          const card = toggleEl.closest('.usage-card-smart');
+          if (!card) return;
+          const drawer = card.querySelector('.usage-lot-drawer');
+          if (drawer) {
+            const willOpen = drawer.classList.contains('hidden');
+            drawer.classList.toggle('hidden', !willOpen);
+            card.classList.toggle('expanded', willOpen);
+          }
+        }
+      });
     }
     if ($('usageAgentFilter')) $('usageAgentFilter').addEventListener('change', renderUsage);
     $('usageDateFilter').addEventListener('change', () => {
@@ -4035,7 +4304,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.6.2: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.3: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;">
       <div class="modal-head">
@@ -4059,10 +4328,28 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         return '₹' + Math.round(v).toLocaleString('en-IN');
       }
 
-      function renderDaily60dSvg(dailyStats) {
+      function profSvg(name, size) {
+        const s = size || 15;
+        const p = {
+          shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+          cloud: '<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+          trend: '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>',
+          bars: '<path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+          clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+          pin: '<path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+          user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'
+        };
+        return `<svg class="lucide-ic" style="width:${s}px;height:${s}px;vertical-align:-2px;margin-right:5px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p[name] || ''}</svg>`;
+      }
+
+      let currentProfDailyStats = null;
+      let currentProfDailyRange = 30;
+
+      function renderDailyVolumeCard(dailyStats, rangeDays) {
+        const span = [7, 30, 60].includes(rangeDays) ? rangeDays : 30;
         const days = [];
         const now = new Date();
-        for (let i = 59; i >= 0; i--) {
+        for (let i = span - 1; i >= 0; i--) {
           const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
           const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
           const rec = (dailyStats && dailyStats[key]) || { amount: 0, lots: 0 };
@@ -4073,13 +4360,13 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
             lots: Number(rec.lots || 0)
           });
         }
-        const total60 = days.reduce((s, d) => s + d.amount, 0);
-        const totalLots60 = days.reduce((s, d) => s + d.lots, 0);
+        const totalAmt = days.reduce((s, d) => s + d.amount, 0);
+        const totalLots = days.reduce((s, d) => s + d.lots, 0);
         const activeDays = days.filter(d => d.amount > 0).length;
         const maxVal = Math.max(1, ...days.map(d => d.amount));
         const peakDay = days.reduce((best, d) => (d.amount > best.amount ? d : best), days[0]);
 
-        const W = 680, H = 175, padL = 48, padR = 12, padT = 16, padB = 26;
+        const W = 540, H = 192, padL = 52, padR = 14, padT = 18, padB = 30;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const stepX = plotW / days.length;
@@ -4093,47 +4380,67 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const linePath = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
         const areaPath = `${linePath} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
 
-        const bars = pts.map(p => {
-          const bh = Math.max(p.amount > 0 ? 3 : 0, (p.amount / maxVal) * plotH);
-          const bw = Math.max(3, stepX * 0.62);
-          return `<rect x="${(p.x - bw / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="2" fill="#0ea5e9" fill-opacity="0.72"><title>${p.label} (${p.key}): ₹${p.amount.toLocaleString('en-IN')} (${p.lots} lot${p.lots === 1 ? '' : 's'})</title></rect>`;
+        const bars = pts.map((p, idx) => {
+          const bh = Math.max(p.amount > 0 ? 4 : 0, (p.amount / maxVal) * plotH);
+          const bw = Math.max(4, Math.min(24, stepX * 0.64));
+          return `
+            <g class="prof-chart-hit" data-day-tip="${p.label} · ₹${p.amount.toLocaleString('en-IN')} (${p.lots} lot${p.lots === 1 ? '' : 's'})" style="cursor:pointer;">
+              <rect x="${(p.x - stepX / 2).toFixed(1)}" y="${padT}" width="${stepX.toFixed(1)}" height="${plotH}" fill="transparent" />
+              ${bh > 0 ? `<rect x="${(p.x - bw / 2).toFixed(1)}" y="${(padT + plotH - bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="url(#dailyBarGrad)" />` : ''}
+              ${p.amount > 0 && span <= 30 ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="3" fill="#0369a1" stroke="#fff" stroke-width="1.2" />` : ''}
+              <title>${p.label} (${p.key}): ₹${p.amount.toLocaleString('en-IN')} (${p.lots} lot${p.lots === 1 ? '' : 's'})</title>
+            </g>`;
         }).join('');
 
-        const xTicks = [0, 14, 29, 44, 59].map(idx => {
-          const p = pts[idx];
-          return `<text x="${p.x.toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#64748b">${p.label}</text>`;
+        const tickIndices = span === 7
+          ? [0, 1, 2, 3, 4, 5, 6]
+          : (span === 30 ? [0, 7, 14, 21, 29] : [0, 14, 29, 44, 59]);
+        const xTicks = tickIndices.map(idx => {
+          const p = pts[Math.min(pts.length - 1, idx)];
+          return `<text x="${p.x.toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${p.label}</text>`;
         }).join('');
 
         const yTicks = [0, 0.5, 1].map(frac => {
           const y = padT + plotH - frac * plotH;
           const val = Math.round(maxVal * frac);
           return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-                  <text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtInrShort(val)}</text>`;
+                  <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">${fmtInrShort(val)}</text>`;
         }).join('');
 
+        const defaultTip = peakDay && peakDay.amount > 0
+          ? `Peak: ${peakDay.label} · ₹${peakDay.amount.toLocaleString('en-IN')} (${peakDay.lots} lot${peakDay.lots === 1 ? '' : 's'})`
+          : 'Tap any bar to inspect daily volume';
+
         return `
-          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <div id="profDailyChartCard" class="prof-chart-card">
+            <div class="prof-chart-head">
               <div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a;">📈 Date-wise Lot Volume — Last 2 Months (60 Days)</div>
-                <div style="font-size:11.5px;color:#64748b;">Hover any bar for exact date, amount &amp; lot count</div>
+                <div class="prof-chart-title">${profSvg('trend', 15)}Date-wise Lot Volume</div>
+                <div id="profDailyTip" class="prof-chart-tip">${defaultTip}</div>
               </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;">
-                <span class="pill pill-blue">60d Total: <strong>₹${total60.toLocaleString('en-IN')}</strong> (${totalLots60} lots)</span>
-                <span class="pill pill-slate">Active: ${activeDays}d · Peak: ${peakDay.amount > 0 ? peakDay.label + ' (' + fmtInrShort(peakDay.amount) + ')' : '—'}</span>
+              <div class="prof-range-pills">
+                ${[7, 30, 60].map(r => `<button type="button" class="prof-range-btn ${span === r ? 'active' : ''}" data-prof-range="${r}">${r}d</button>`).join('')}
               </div>
             </div>
-            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+            <div class="prof-chart-stats">
+              <span class="pill pill-blue">${span}d Total: <strong>₹${totalAmt.toLocaleString('en-IN')}</strong> (${totalLots} lots)</span>
+              <span class="pill pill-slate">Active: ${activeDays}d</span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;">
               <defs>
                 <linearGradient id="dailyAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.28"/>
-                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.02"/>
+                  <stop offset="0%" stop-color="#0ea5e9" stop-opacity="0.22"/>
+                  <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.01"/>
+                </linearGradient>
+                <linearGradient id="dailyBarGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0284c7" stop-opacity="0.92"/>
+                  <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65"/>
                 </linearGradient>
               </defs>
               ${yTicks}
               <path d="${areaPath}" fill="url(#dailyAreaGrad)" />
+              <path d="${linePath}" fill="none" stroke="#0284c7" stroke-width="2" stroke-linejoin="round" />
               ${bars}
-              <path d="${linePath}" fill="none" stroke="#0284c7" stroke-width="1.8" stroke-linejoin="round" />
               ${xTicks}
             </svg>
           </div>`;
@@ -4158,7 +4465,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const avg6m = Math.round(total6m / 6);
         const maxVal = Math.max(1, ...months.map(m => m.amount));
 
-        const W = 680, H = 185, padL = 50, padR = 16, padT = 22, padB = 34;
+        const W = 540, H = 200, padL = 52, padR = 14, padT = 24, padB = 38;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const slotW = plotW / 6;
@@ -4167,115 +4474,61 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           const y = padT + plotH - frac * plotH;
           const val = Math.round(maxVal * frac);
           return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-dasharray="3,3" />
-                  <text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#64748b">${fmtInrShort(val)}</text>`;
+                  <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">${fmtInrShort(val)}</text>`;
         }).join('');
 
         const pts = [];
         const cols = months.map((m, i) => {
           const cx = padL + i * slotW + slotW / 2;
-          const bw = Math.min(54, slotW * 0.55);
-          const bh = Math.max(m.amount > 0 ? 5 : 2, (m.amount / maxVal) * plotH);
-          const topY = padT + plotH - bh;
-          pts.push({ x: cx, y: topY });
+          const bw = Math.min(44, slotW * 0.56);
+          const bh = Math.max(m.amount > 0 ? 6 : 2, (m.amount / maxVal) * plotH);
+          const by = padT + plotH - bh;
+          pts.push({ x: cx, y: by });
           return `
-            <rect x="${(cx - bw / 2).toFixed(1)}" y="${topY.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="url(#monthlyBarGrad)">
-              <title>${m.label}: ₹${m.amount.toLocaleString('en-IN')} (${m.lots} lots)</title>
-            </rect>
-            <text x="${cx.toFixed(1)}" y="${Math.max(12, topY - 5).toFixed(1)}" text-anchor="middle" font-size="10" font-weight="700" fill="#0f172a">${m.amount > 0 ? fmtInrShort(m.amount) : '₹0'}</text>
-            <text x="${cx.toFixed(1)}" y="${H - 16}" text-anchor="middle" font-size="10.5" font-weight="600" fill="#334155">${m.label}</text>
-            <text x="${cx.toFixed(1)}" y="${H - 4}" text-anchor="middle" font-size="9.5" fill="#64748b">${m.lots} lot${m.lots === 1 ? '' : 's'}</text>`;
+            <g class="prof-chart-hit" data-month-tip="${m.label} · ₹${m.amount.toLocaleString('en-IN')} (${m.lots} lot${m.lots === 1 ? '' : 's'})" style="cursor:pointer;">
+              <rect x="${(cx - bw / 2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="6" fill="${m.amount > 0 ? 'url(#monthBarGrad)' : '#cbd5e1'}">
+                <title>${m.label}: ₹${m.amount.toLocaleString('en-IN')} (${m.lots} lots)</title>
+              </rect>
+              <text x="${cx.toFixed(1)}" y="${(by - 6).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0f172a">${fmtInrShort(m.amount)}</text>
+              <text x="${cx.toFixed(1)}" y="${(padT + plotH + 16).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#334155">${m.label}</text>
+              <text x="${cx.toFixed(1)}" y="${(padT + plotH + 30).toFixed(1)}" text-anchor="middle" font-size="10" fill="#64748b">${m.lots} lots</text>
+            </g>`;
         }).join('');
 
         const trendLine = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
 
         return `
-          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;margin-bottom:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <div class="prof-chart-card">
+            <div class="prof-chart-head">
               <div>
-                <div style="font-weight:700;font-size:13.5px;color:#0f172a;">📊 Monthly Total Volume — Last 6 Months</div>
-                <div style="font-size:11.5px;color:#64748b;">Aggregated deposit volume &amp; lot count (Zero Customer PII)</div>
-              </div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;font-size:11.5px;">
-                <span class="pill pill-ok">6-Month Total: <strong>₹${total6m.toLocaleString('en-IN')}</strong> (${totalLots6m} lots)</span>
-                <span class="pill pill-slate">Avg/Mo: <strong>${fmtInrShort(avg6m)}</strong></span>
+                <div class="prof-chart-title">${profSvg('bars', 15)}Monthly Total Volume — Last 6 Months</div>
+                <div id="profMonthTip" class="prof-chart-tip">Tap any month bar to inspect exact total</div>
               </div>
             </div>
-            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;">
+            <div class="prof-chart-stats">
+              <span class="pill pill-ok">6-Month Total: <strong>₹${total6m.toLocaleString('en-IN')}</strong> (${totalLots6m} lots)</span>
+              <span class="pill pill-slate">Avg/Mo: <strong>${fmtInrShort(avg6m)}</strong></span>
+            </div>
+            <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;overflow:visible;">
               <defs>
-                <linearGradient id="monthlyBarGrad" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stop-color="#10b981"/>
-                  <stop offset="100%" stop-color="#059669"/>
+                <linearGradient id="monthBarGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#059669"/>
+                  <stop offset="100%" stop-color="#10b981"/>
                 </linearGradient>
               </defs>
               ${yTicks}
+              <path d="${trendLine}" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-dasharray="4,3" opacity="0.7" />
               ${cols}
-              <path d="${trendLine}" fill="none" stroke="#0f766e" stroke-width="2" stroke-dasharray="4,3" opacity="0.8" />
             </svg>
           </div>`;
       }
 
-      const ADMIN_PINNED_EVENTS = new Set([
-        'CONSENT_GIVEN', 'CONSENT_WITHDRAWN', 'CLOUD_DATA_ERASED',
-        'LICENSE_ACTIVATED', 'DEVICE_RESET', 'PIN_RESET',
-        'REMOTE_WIPE', 'PLAN_RENEWED', 'ID_BOUND'
-      ]);
-
-      function buildReconciledStats(lic, allUsageRows) {
-        const daily = {};
-        if (lic.dailyLotStats && typeof lic.dailyLotStats === 'object') {
-          Object.keys(lic.dailyLotStats).forEach(k => {
-            const r = lic.dailyLotStats[k] || {};
-            daily[k] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
-          });
-        }
-        const rows = Array.isArray(allUsageRows) ? allUsageRows : (Array.isArray(window.__adminUsageRows) ? window.__adminUsageRows : []);
-        const licKey = String(lic.id || '').trim().toUpperCase();
-        rows.forEach(u => {
-          if (!u || String(u.licenseKey || '').trim().toUpperCase() !== licKey || !u.date) return;
-          const k = String(u.date).slice(0, 10);
-          const prev = daily[k] || { amount: 0, lots: 0 };
-          daily[k] = {
-            amount: Math.max(prev.amount, Number(u.totalAmountInr || 0)),
-            lots: Math.max(prev.lots, Number(u.lotsCount || 0))
-          };
-        });
-
-        const monthly = {};
-        if (lic.monthlyLotStats && typeof lic.monthlyLotStats === 'object') {
-          Object.keys(lic.monthlyLotStats).forEach(m => {
-            const r = lic.monthlyLotStats[m] || {};
-            monthly[m] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
-          });
-        }
-        const monthlyFromDaily = {};
-        Object.keys(daily).forEach(k => {
-          const mk = k.slice(0, 7);
-          if (!monthlyFromDaily[mk]) monthlyFromDaily[mk] = { amount: 0, lots: 0 };
-          monthlyFromDaily[mk].amount += Number(daily[k].amount || 0);
-          monthlyFromDaily[mk].lots += Number(daily[k].lots || 0);
-        });
-        Object.keys(monthlyFromDaily).forEach(mk => {
-          const prev = monthly[mk] || { amount: 0, lots: 0 };
-          monthly[mk] = {
-            amount: Math.max(prev.amount, monthlyFromDaily[mk].amount),
-            lots: Math.max(prev.lots, monthlyFromDaily[mk].lots)
-          };
-        });
-        if (lic.commissionMonthKey && Number(lic.monthPaidVolumeInr || 0) > 0) {
-          const cmk = String(lic.commissionMonthKey).slice(0, 7);
-          const curM = monthly[cmk] || { amount: 0, lots: 0 };
-          monthly[cmk] = {
-            amount: Math.max(curM.amount, Math.round(Number(lic.monthPaidVolumeInr || 0))),
-            lots: curM.lots
-          };
-        }
-        return { daily, monthly };
-      }
-
-      window.openLicenseProfileModal = function (lic, allUsageRows) {
+      window.openLicenseProfileModal = function openLicenseProfileModal(lic, allUsageRows) {
         const modal = document.getElementById('licProfileModal');
         if (!modal || !lic) return;
         const reconciled = buildReconciledStats(lic, allUsageRows);
+        currentProfDailyStats = reconciled.daily;
+        currentProfDailyRange = 30;
         const escFn = typeof esc === 'function' ? esc : (s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])));
         document.getElementById('licProfTitle').textContent = `${lic.agentLabel || lic.agentName || lic.id} · ${lic.id}`;
         document.getElementById('licProfSub').textContent = `Plan: ${lic.plan || 'MONTHLY'} · Status: ${lic.status || 'ACTIVE'} · Expires: ${lic.expiresAt || '—'} · App v${lic.appVersion || '—'}`;
@@ -4300,25 +4553,25 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const pinnedCount = actLog.filter(ev => ev && (ev.pinned || ADMIN_PINNED_EVENTS.has(String(ev.type || '')))).length;
         const rollingCount = actLog.length - pinnedCount;
         const actHtml = actLog.length === 0
-          ? '<div style="font-size:12px;color:#64748b;padding:10px;">No major lifecycle events recorded yet (will populate automatically from v2.6.4+).</div>'
+          ? '<div style="font-size:12.5px;color:#64748b;padding:12px;">No major lifecycle events recorded yet.</div>'
           : actLog.map(ev => {
               const dt = ev.ts ? new Date(ev.ts).toLocaleString('en-IN') : '—';
               const isPinned = !!(ev && (ev.pinned || ADMIN_PINNED_EVENTS.has(String(ev.type || ''))));
               const rowBg = isPinned ? 'background:#f8fafc;' : '';
               const pillCls = isPinned ? 'pill-blue' : 'pill-slate';
-              const pinIcon = isPinned ? '📌 ' : '';
+              const pinIcon = isPinned ? profSvg('pin', 11) : '';
               return `
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:7px 10px;border-bottom:1px solid #f1f5f9;font-size:12px;${rowBg}">
+                <div class="prof-act-row" data-pinned="${isPinned ? '1' : '0'}" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 12px;border-bottom:1px solid #f1f5f9;font-size:12.5px;${rowBg}">
                   <div>
                     <span class="pill ${pillCls}" style="font-size:10.5px;margin-right:6px;">${pinIcon}${escFn(ev.type || 'EVENT')}</span>
-                    <span style="color:#0f172a;${isPinned ? 'font-weight:600;' : ''}">${escFn(ev.summary || '')}</span>
+                    <div style="color:#0f172a;margin-top:3px;${isPinned ? 'font-weight:600;' : ''}">${escFn(ev.summary || '')}</div>
                   </div>
-                  <div style="white-space:nowrap;color:#64748b;font-size:11px;">${escFn(dt)} · ${escFn(ev.platform || '')}</div>
+                  <div style="white-space:nowrap;color:#64748b;font-size:11px;text-align:right;">${escFn(dt)}<br><span style="font-weight:600;">${escFn(ev.platform || '')}</span></div>
                 </div>`;
             }).join('');
 
-        const isOwnerNowP = typeof isCurrentUserOwner === 'function' ? isCurrentUserOwner() : false;
-        const hasResetPinPermP = typeof canCurrentUserResetPin === 'function' ? canCurrentUserResetPin() : false;
+        const isOwnerNowP = typeof window.isCurrentUserOwner === 'function' ? window.isCurrentUserOwner() : false;
+        const hasResetPinPermP = typeof window.canCurrentUserResetPin === 'function' ? window.canCurrentUserResetPin() : false;
         const hasPinReqP = Number(lic.pinResetRequestedAt || 0) > 0;
         const hasWipeReqP = !!(lic.wipeRequest && lic.wipeRequest.status === 'PENDING');
         const isSuspP = lic.status === 'SUSPENDED';
@@ -4345,9 +4598,9 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
               ${isSuspP && isOwnerNowP ? `<button class="btn small danger" data-del-lic="${escFn(lic.id)}">Delete</button>` : ''}
             </div>
           </div>
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;">
-              <div style="font-weight:700;color:#475569;margin-bottom:4px;">Contact &amp; DOP IDs</div>
+          <div class="prof-info-grid">
+            <div class="prof-info-card">
+              <div class="prof-info-title">${profSvg('user', 14)}Contact &amp; DOP IDs</div>
               <div>Mob: <strong>${escFn(lic.agentMobile || '—')}</strong></div>
               <div>Email: <strong>${escFn(lic.agentEmail || '—')}</strong></div>
               <div>Bound IDs: <strong>${escFn(boundIds)}</strong></div>
@@ -4356,27 +4609,31 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
               ${(licMonthVolP > 0 || licMonthCommP > 0) ? `<div>Month Paid: <strong>₹${licMonthVolP.toLocaleString('en-IN')}</strong> (Comm: <strong>₹${licMonthCommP.toLocaleString('en-IN')}</strong> · Unpaid: ₹${licTodayCommP.toLocaleString('en-IN')})</div>` : ''}
               ${lic.notes ? `<div>Note: <strong>${escFn(lic.notes)}</strong></div>` : ''}
             </div>
-            <div style="background:${consentBg};border:1px solid ${consentColor}33;border-radius:10px;padding:10px 12px;font-size:12px;color:${consentColor};">
-              <div style="font-weight:700;margin-bottom:4px;">🛡️ DPDP Verifiable Consent</div>
+            <div class="prof-info-card" style="background:${consentBg};border-color:${consentColor}33;color:${consentColor};">
+              <div class="prof-info-title" style="color:${consentColor};">${profSvg('shield', 14)}DPDP Verifiable Consent</div>
               <div>Status: <strong>${escFn(lic.consentStatus || 'PENDING')}</strong> (${escFn(lic.consentVersion || 'DPDP-v1.0')})</div>
               <div>Timestamp: <strong>${escFn(consentDate)}</strong></div>
               <div>Platform: <strong>${escFn(lic.consentPlatform || '—')}</strong> (v${escFn(lic.consentAppVersion || '—')})</div>
-              <div style="font-size:10.5px;opacity:0.85;word-break:break-all;">Notice Hash: ${escFn((lic.consentNoticeHash || '—').slice(0, 20))}${lic.consentNoticeHash ? '…' : ''}</div>
+              <div style="font-size:11px;opacity:0.85;word-break:break-all;">Notice Hash: ${escFn((lic.consentNoticeHash || '—').slice(0, 20))}${lic.consentNoticeHash ? '…' : ''}</div>
             </div>
-            <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;">
-              <div style="font-weight:700;color:#475569;margin-bottom:4px;">☁️ Hashed SC Cloud Backup</div>
+            <div class="prof-info-card">
+              <div class="prof-info-title">${profSvg('cloud', 14)}Hashed SC Cloud Backup</div>
               <div>Backed-up IDs: <strong>${scBackupIds.length}</strong> (${totalHashedScs} hashed SCs)</div>
               <div>Last Synced: <strong>${escFn(scLastSync)}</strong></div>
-              <div style="font-size:11px;color:#64748b;margin-top:3px;">Zero Customer PII (Salted SHA-256)</div>
+              <div style="font-size:11.5px;color:#64748b;margin-top:3px;">Zero Customer PII (Salted SHA-256)</div>
             </div>
           </div>
-          ${renderDaily60dSvg(reconciled.daily)}
+          ${renderDailyVolumeCard(reconciled.daily, currentProfDailyRange)}
           ${renderMonthly6mSvg(reconciled.monthly)}
-          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;">
-            <div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;font-weight:700;font-size:13px;color:#0f172a;">
-              🕒 Major Activity History (${pinnedCount} Permanent 📌 · ${rollingCount} Recent)
+          <div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;">
+            <div style="padding:10px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div style="font-weight:700;font-size:13.5px;color:#0f172a;">${profSvg('clock', 14)}Major Activity History (${pinnedCount} Pinned · ${rollingCount} Recent)</div>
+              <div class="prof-range-pills">
+                <button type="button" class="prof-range-btn active" data-act-filter="ALL">All</button>
+                <button type="button" class="prof-range-btn" data-act-filter="PINNED">Pinned</button>
+              </div>
             </div>
-            <div style="max-height:240px;overflow:auto;">${actHtml}</div>
+            <div id="profActList" style="max-height:260px;overflow:auto;">${actHtml}</div>
           </div>
         `;
         modal.classList.remove('hidden');
@@ -4386,6 +4643,39 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       if (profBodyEl && !profBodyEl.dataset.wiredActions) {
         profBodyEl.dataset.wiredActions = '1';
         profBodyEl.addEventListener('click', (e) => {
+          const rangeBtn = e.target.closest('[data-prof-range]');
+          if (rangeBtn) {
+            const nextRange = parseInt(rangeBtn.dataset.profRange, 10) || 30;
+            currentProfDailyRange = nextRange;
+            const oldCard = document.getElementById('profDailyChartCard');
+            if (oldCard && currentProfDailyStats) {
+              const tmp = document.createElement('div');
+              tmp.innerHTML = renderDailyVolumeCard(currentProfDailyStats, nextRange);
+              oldCard.replaceWith(tmp.firstElementChild);
+            }
+            return;
+          }
+          const actFilterBtn = e.target.closest('[data-act-filter]');
+          if (actFilterBtn) {
+            const mode = actFilterBtn.dataset.actFilter;
+            actFilterBtn.parentElement.querySelectorAll('[data-act-filter]').forEach(b => b.classList.toggle('active', b === actFilterBtn));
+            document.querySelectorAll('#profActList .prof-act-row').forEach(row => {
+              row.style.display = (mode === 'PINNED' && row.dataset.pinned !== '1') ? 'none' : 'flex';
+            });
+            return;
+          }
+          const dayHit = e.target.closest('[data-day-tip]');
+          if (dayHit) {
+            const tip = document.getElementById('profDailyTip');
+            if (tip) tip.textContent = dayHit.getAttribute('data-day-tip');
+            return;
+          }
+          const monthHit = e.target.closest('[data-month-tip]');
+          if (monthHit) {
+            const tip = document.getElementById('profMonthTip');
+            if (tip) tip.textContent = monthHit.getAttribute('data-month-tip');
+            return;
+          }
           const btn = e.target.closest('button');
           if (!btn || btn.disabled) return;
           const modal = document.getElementById('licProfileModal');
@@ -4410,7 +4700,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.6.2: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.3: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -4426,7 +4716,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.6.2: Global ESC key closes any open Admin Panel modal
+      // v1.6.3: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
