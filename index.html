@@ -6,6 +6,8 @@
   <title>VU Admin Panel — For DoP RD Assistant</title>
   <style>
     :root {
+      --border: var(--hair);
+      --text: var(--ink);
       --bg: #f1f5f9;
       --card: #ffffff;
       --ink: #0f172a;
@@ -566,7 +568,7 @@
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
 
     /* =====================================================================
-       v1.6.4 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       v1.6.5 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
        ===================================================================== */
     :root {
       --bg: #f3f6fb;
@@ -685,7 +687,7 @@
     }
 
 
-    /* v1.6.4: Offline Lucide Icons & Smart Hold Tooltips */
+    /* v1.6.5: Offline Lucide Icons & Smart Hold Tooltips */
     .lucide-ic {
       width: 15px; height: 15px;
       stroke: currentColor; stroke-width: 1.9;
@@ -706,7 +708,7 @@
 
 
     /* =========================================================================
-       v1.6.4: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
+       v1.6.5: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
                FULL-CARD ACTION TINTS, COMPACT TOPBAR & KPI GRID SYMMETRY
        ========================================================================= */
     .sticky-chrome {
@@ -852,7 +854,7 @@
     }
 
     /* =========================================================================
-       v1.6.4: ICON-ONLY TOPBAR, COLLAPSIBLE DAILY USAGE CARDS, MODERN PROFILE GRAPHS
+       v1.6.5: ICON-ONLY TOPBAR, COLLAPSIBLE DAILY USAGE CARDS, MODERN PROFILE GRAPHS
        ========================================================================= */
     .topbar-icon-btn {
       width: 36px;
@@ -1080,6 +1082,56 @@
       color: #1d4ed8;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
     }
+
+    /* v1.6.5 — Admin Panel Mobile Touch Ergonomics & Reduced Motion */
+    @media (max-width: 900px) {
+      .topbar-icon-btn,
+      .topbar-bell,
+      .notif-bell-btn {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .tab-btn {
+        min-height: 44px;
+      }
+      .btn.small {
+        min-height: 40px;
+      }
+      .bc-check-pill {
+        min-height: 40px;
+      }
+      input[type="text"],
+      input[type="email"],
+      input[type="tel"],
+      input[type="number"],
+      input[type="date"],
+      select {
+        min-height: 44px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .modal-backdrop {
+        align-items: flex-start;
+      }
+      .modal-card {
+        width: 100%;
+        max-width: 100%;
+        max-height: 88dvh !important;
+        overflow: hidden;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1113,7 +1165,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.6.4</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.5</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -2099,7 +2151,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.6.4',
+          appVer: 'v1.6.5',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -4309,7 +4361,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.6.4: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.5: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;">
       <div class="modal-head">
@@ -4764,7 +4816,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.6.4: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.5: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -4780,7 +4832,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.6.4: Global ESC key closes any open Admin Panel modal
+      // v1.6.5: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
