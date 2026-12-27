@@ -566,7 +566,7 @@
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
 
     /* =====================================================================
-       v1.6.3 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       v1.6.4 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
        ===================================================================== */
     :root {
       --bg: #f3f6fb;
@@ -685,7 +685,7 @@
     }
 
 
-    /* v1.6.3: Offline Lucide Icons & Smart Hold Tooltips */
+    /* v1.6.4: Offline Lucide Icons & Smart Hold Tooltips */
     .lucide-ic {
       width: 15px; height: 15px;
       stroke: currentColor; stroke-width: 1.9;
@@ -706,7 +706,7 @@
 
 
     /* =========================================================================
-       v1.6.3: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
+       v1.6.4: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
                FULL-CARD ACTION TINTS, COMPACT TOPBAR & KPI GRID SYMMETRY
        ========================================================================= */
     .sticky-chrome {
@@ -852,7 +852,7 @@
     }
 
     /* =========================================================================
-       v1.6.3: ICON-ONLY TOPBAR, COLLAPSIBLE DAILY USAGE CARDS, MODERN PROFILE GRAPHS
+       v1.6.4: ICON-ONLY TOPBAR, COLLAPSIBLE DAILY USAGE CARDS, MODERN PROFILE GRAPHS
        ========================================================================= */
     .topbar-icon-btn {
       width: 36px;
@@ -1113,7 +1113,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.6.3</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.4</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -2099,7 +2099,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.6.3',
+          appVer: 'v1.6.4',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -2685,6 +2685,13 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           </div>
         `;
       }).join('');
+      const openProfModal = document.getElementById('licProfileModal');
+      if (openProfModal && !openProfModal.classList.contains('hidden') && openProfModal.dataset.activeLicId) {
+        const refreshedLic = licenses.find(x => x.id === openProfModal.dataset.activeLicId);
+        if (refreshedLic && typeof window.openLicenseProfileModal === 'function') {
+          window.openLicenseProfileModal(refreshedLic, usageRows);
+        }
+      }
     }
     $('licSearch').addEventListener('input', renderLicenses);
     $('licStatusFilter').addEventListener('change', renderLicenses);
@@ -3501,7 +3508,6 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       const total = allItems.length;
       [
         ['topNotifCount', 'topNotifBellBtn'],
-        ['licNotifCount', 'licNotifBellBtn']
       ].forEach(([cntId, btnId]) => {
         const cntEl = $(cntId);
         const btnEl = $(btnId);
@@ -3574,7 +3580,6 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       if ($('notifModal')) $('notifModal').classList.remove('hidden');
     }
     if ($('topNotifBellBtn')) $('topNotifBellBtn').addEventListener('click', openNotifModal);
-    if ($('licNotifBellBtn')) $('licNotifBellBtn').addEventListener('click', openNotifModal);
     if ($('closeNotifModalBtn')) $('closeNotifModalBtn').addEventListener('click', () => $('notifModal').classList.add('hidden'));
     if ($('notifModal')) {
       $('notifModal').addEventListener('click', (e) => {
@@ -4304,7 +4309,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.6.3: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.4: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;">
       <div class="modal-head">
@@ -4523,9 +4528,68 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           </div>`;
       }
 
+      const ADMIN_PINNED_EVENTS = new Set([
+        'CONSENT_GIVEN', 'CONSENT_WITHDRAWN',
+        'LICENSE_ACTIVATED', 'DEVICE_RESET', 'PIN_RESET', 'PIN_RESET_DECLINED',
+        'REMOTE_WIPE', 'WIPE_DECLINED', 'PLAN_RENEWED', 'ID_BOUND'
+      ]);
+
+      function buildReconciledStats(lic, allUsageRows) {
+        const daily = {};
+        if (lic.dailyLotStats && typeof lic.dailyLotStats === 'object') {
+          Object.keys(lic.dailyLotStats).forEach(k => {
+            const r = lic.dailyLotStats[k] || {};
+            daily[k] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
+          });
+        }
+        const rows = Array.isArray(allUsageRows) ? allUsageRows : (Array.isArray(window.__adminUsageRows) ? window.__adminUsageRows : []);
+        const licKey = String(lic.id || '').trim().toUpperCase();
+        rows.forEach(u => {
+          if (!u || String(u.licenseKey || '').trim().toUpperCase() !== licKey || !u.date) return;
+          const k = String(u.date).slice(0, 10);
+          const prev = daily[k] || { amount: 0, lots: 0 };
+          daily[k] = {
+            amount: Math.max(prev.amount, Number(u.totalAmountInr || 0)),
+            lots: Math.max(prev.lots, Number(u.lotsCount || 0))
+          };
+        });
+
+        const monthly = {};
+        if (lic.monthlyLotStats && typeof lic.monthlyLotStats === 'object') {
+          Object.keys(lic.monthlyLotStats).forEach(m => {
+            const r = lic.monthlyLotStats[m] || {};
+            monthly[m] = { amount: Number(r.amount || 0), lots: Number(r.lots || 0) };
+          });
+        }
+        const monthlyFromDaily = {};
+        Object.keys(daily).forEach(k => {
+          const mk = k.slice(0, 7);
+          if (!monthlyFromDaily[mk]) monthlyFromDaily[mk] = { amount: 0, lots: 0 };
+          monthlyFromDaily[mk].amount += Number(daily[k].amount || 0);
+          monthlyFromDaily[mk].lots += Number(daily[k].lots || 0);
+        });
+        Object.keys(monthlyFromDaily).forEach(mk => {
+          const prev = monthly[mk] || { amount: 0, lots: 0 };
+          monthly[mk] = {
+            amount: Math.max(prev.amount, monthlyFromDaily[mk].amount),
+            lots: Math.max(prev.lots, monthlyFromDaily[mk].lots)
+          };
+        });
+        if (lic.commissionMonthKey && Number(lic.monthPaidVolumeInr || 0) > 0) {
+          const cmk = String(lic.commissionMonthKey).slice(0, 7);
+          const curM = monthly[cmk] || { amount: 0, lots: 0 };
+          monthly[cmk] = {
+            amount: Math.max(curM.amount, Math.round(Number(lic.monthPaidVolumeInr || 0))),
+            lots: curM.lots
+          };
+        }
+        return { daily, monthly };
+      }
+
       window.openLicenseProfileModal = function openLicenseProfileModal(lic, allUsageRows) {
         const modal = document.getElementById('licProfileModal');
         if (!modal || !lic) return;
+        modal.dataset.activeLicId = String(lic.id || '');
         const reconciled = buildReconciledStats(lic, allUsageRows);
         currentProfDailyStats = reconciled.daily;
         currentProfDailyRange = 30;
@@ -4700,7 +4764,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.6.3: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.4: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -4716,7 +4780,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.6.3: Global ESC key closes any open Admin Panel modal
+      // v1.6.4: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
@@ -4736,10 +4800,10 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         licenses: '<path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
         usage: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
         diagnostics: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-        upi: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+        payments: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
         broadcasts: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
-        config: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
-        activity: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+        selectors: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+        activitylog: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
       };
       const mkSvg = (k) => P[k] ? `<svg class="lucide-ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>` : '';
@@ -4750,7 +4814,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         btn.dataset.tooltip = (btn.textContent || '').trim();
         btn.insertAdjacentHTML('afterbegin', mkSvg(key));
       });
-      const bell = document.getElementById('notifBellBtn');
+      const bell = document.getElementById('topNotifBellBtn') || document.getElementById('notifBellBtn');
       if (bell && !bell.dataset.icWired) {
         bell.dataset.icWired = '1';
         bell.dataset.tooltip = 'Notifications & Quick Decisions';
@@ -4785,6 +4849,31 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         if (e.target && e.target.closest && e.target.closest('[data-tooltip]')) hide();
       }, true);
       document.addEventListener('pointerdown', hide, true);
+      let touchTmr = null;
+      let suppressClick = false;
+      document.addEventListener('touchstart', (e) => {
+        const el = e.target && e.target.closest ? e.target.closest('[data-tooltip]') : null;
+        if (!el) return;
+        clearTimeout(touchTmr);
+        suppressClick = false;
+        touchTmr = setTimeout(() => {
+          suppressClick = true;
+          show(el);
+        }, 400);
+      }, { passive: true });
+      document.addEventListener('touchmove', () => { clearTimeout(touchTmr); hide(); }, { passive: true });
+      document.addEventListener('touchend', () => {
+        clearTimeout(touchTmr);
+        if (suppressClick) {
+          setTimeout(() => { hide(); suppressClick = false; }, 700);
+        }
+      }, { passive: true });
+      document.addEventListener('click', (e) => {
+        if (suppressClick) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
     })();
   </script>
 
