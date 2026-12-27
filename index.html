@@ -566,7 +566,7 @@
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
 
     /* =====================================================================
-       v1.6.0 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       v1.6.1 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
        ===================================================================== */
     :root {
       --bg: #f3f6fb;
@@ -684,6 +684,26 @@
       border: 1px solid rgba(15, 23, 42, 0.08);
     }
 
+
+    /* v1.6.1: Offline Lucide Icons & Smart Hold Tooltips */
+    .lucide-ic {
+      width: 15px; height: 15px;
+      stroke: currentColor; stroke-width: 1.9;
+      stroke-linecap: round; stroke-linejoin: round;
+      fill: none; flex-shrink: 0; vertical-align: -0.15em;
+    }
+    .tab-btn { display: inline-flex; align-items: center; gap: 6px; }
+    .admin-smart-tip {
+      position: fixed; z-index: 9999; pointer-events: none;
+      background: #0f172a; color: #f8fafc; font-size: 12px; font-weight: 600;
+      padding: 6px 11px; border-radius: 9px; white-space: nowrap;
+      box-shadow: 0 10px 24px -6px rgba(15,23,42,0.45);
+      border: 1px solid rgba(255,255,255,0.12);
+      opacity: 0; transform: translateY(3px) scale(0.96);
+      transition: opacity 0.14s ease, transform 0.14s ease;
+    }
+    .admin-smart-tip.visible { opacity: 1; transform: translateY(0) scale(1); }
+
   </style>
 </head>
 <body>
@@ -716,7 +736,7 @@
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.6.0</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.1</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -1702,7 +1722,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.6.0',
+          appVer: 'v1.6.1',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -3665,7 +3685,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.6.0: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.1: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
     <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;">
       <div class="modal-head">
@@ -3989,7 +4009,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.6.0: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.1: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -4005,7 +4025,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.6.0: Global ESC key closes any open Admin Panel modal
+      // v1.6.1: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
@@ -4017,5 +4037,65 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       });
     })();
   </script>
+
+  <script>
+    (function initAdminV161LucideAndTooltips() {
+      const P = {
+        overview: '<rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/>',
+        licenses: '<path d="M2 18v3c0 .6.4 1 1 1h4v-3h3v-3h2l1.4-1.4a6.5 6.5 0 1 0-4-4Z"/><circle cx="16.5" cy="7.5" r=".5" fill="currentColor"/>',
+        usage: '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>',
+        diagnostics: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+        upi: '<path d="M6 3h12"/><path d="M6 8h12"/><path d="m6 13 8.5 8"/><path d="M6 13h3"/><path d="M9 13c6.667 0 6.667-10 0-10"/>',
+        broadcasts: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        config: '<path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+        activity: '<path d="M15 12h-5"/><path d="M15 8h-5"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3"/>',
+        bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'
+      };
+      const mkSvg = (k) => P[k] ? `<svg class="lucide-ic" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>` : '';
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(btn => {
+        const key = btn.dataset.tab;
+        if (!P[key] || btn.dataset.icWired) return;
+        btn.dataset.icWired = '1';
+        btn.dataset.tooltip = (btn.textContent || '').trim();
+        btn.insertAdjacentHTML('afterbegin', mkSvg(key));
+      });
+      const bell = document.getElementById('notifBellBtn');
+      if (bell && !bell.dataset.icWired) {
+        bell.dataset.icWired = '1';
+        bell.dataset.tooltip = 'Notifications & Quick Decisions';
+      }
+
+      // Smart delayed hold tooltip (380ms PC hover-hold / 400ms touch-hold)
+      const tip = document.createElement('div');
+      tip.className = 'admin-smart-tip';
+      document.body.appendChild(tip);
+      let tmr = null;
+      const show = (el) => {
+        const txt = el.dataset.tooltip || el.getAttribute('title');
+        if (!txt) return;
+        tip.textContent = txt;
+        tip.classList.add('visible');
+        const r = el.getBoundingClientRect();
+        const left = Math.max(8, Math.min(window.innerWidth - tip.offsetWidth - 8, r.left + (r.width - tip.offsetWidth) / 2));
+        let top = r.top - tip.offsetHeight - 8;
+        if (top < 8) top = r.bottom + 8;
+        tip.style.left = Math.round(left) + 'px';
+        tip.style.top = Math.round(top) + 'px';
+      };
+      const hide = () => { clearTimeout(tmr); tip.classList.remove('visible'); };
+      document.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'touch') return;
+        const el = e.target && e.target.closest ? e.target.closest('[data-tooltip]') : null;
+        if (!el) return;
+        clearTimeout(tmr);
+        tmr = setTimeout(() => show(el), 380);
+      }, true);
+      document.addEventListener('pointerleave', (e) => {
+        if (e.target && e.target.closest && e.target.closest('[data-tooltip]')) hide();
+      }, true);
+      document.addEventListener('pointerdown', hide, true);
+    })();
+  </script>
+
 </body>
 </html>
