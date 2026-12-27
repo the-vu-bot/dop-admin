@@ -566,7 +566,7 @@
     .lic-tel-item strong { font-size: 12.5px; color: var(--text); }
 
     /* =====================================================================
-       v1.6.1 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
+       v1.6.2 EXECUTIVE FINTECH UI OVERHAUL (100% LOGIC-INTACT VISUAL LAYER)
        ===================================================================== */
     :root {
       --bg: #f3f6fb;
@@ -685,7 +685,7 @@
     }
 
 
-    /* v1.6.1: Offline Lucide Icons & Smart Hold Tooltips */
+    /* v1.6.2: Offline Lucide Icons & Smart Hold Tooltips */
     .lucide-ic {
       width: 15px; height: 15px;
       stroke: currentColor; stroke-width: 1.9;
@@ -704,6 +704,152 @@
     }
     .admin-smart-tip.visible { opacity: 1; transform: translateY(0) scale(1); }
 
+
+    /* =========================================================================
+       v1.6.2: FROZEN CHROME, MOBILE MODALS (88dvh), BOTTOM TOAST,
+               FULL-CARD ACTION TINTS, COMPACT TOPBAR & KPI GRID SYMMETRY
+       ========================================================================= */
+    .sticky-chrome {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: #f1f5f9;
+      box-shadow: 0 4px 16px -8px rgba(15, 23, 42, 0.16);
+    }
+    .sticky-chrome .topbar {
+      position: static;
+      top: auto;
+      z-index: auto;
+      box-shadow: none;
+    }
+    .sticky-chrome .tab-bar {
+      position: static;
+      top: auto;
+      z-index: auto;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      background: rgba(255, 255, 255, 0.96);
+      padding: 7px 12px;
+      box-shadow: none;
+    }
+    .toast {
+      top: auto !important;
+      bottom: 22px !important;
+    }
+    .modal-backdrop {
+      align-items: center;
+      overflow-y: auto;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+    .modal-card {
+      max-height: 90vh;
+      max-height: 88dvh !important;
+      margin: auto;
+    }
+    .modal-scroll-body {
+      padding-top: 16px;
+    }
+
+    /* Full-card Action-Needed tints (replaces left yellow strip) */
+    .entity-card.action-pin {
+      background: #fffbeb !important;
+      border: 1.5px solid #f59e0b !important;
+      box-shadow: 0 4px 16px -6px rgba(245, 158, 11, 0.25) !important;
+    }
+    .entity-card.action-upi {
+      background: #f0fdfa !important;
+      border: 1.5px solid #14b8a6 !important;
+      box-shadow: 0 4px 16px -6px rgba(20, 184, 166, 0.24) !important;
+    }
+    .entity-card.action-danger {
+      background: #fef2f2 !important;
+      border: 1.5px solid #ef4444 !important;
+      box-shadow: 0 4px 16px -6px rgba(239, 68, 68, 0.22) !important;
+    }
+    .lic-card-concise .entity-top {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .lic-card-head-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+    .lic-card-name-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .lic-card-name {
+      font-weight: 700;
+      font-size: 15px;
+      color: #0f172a;
+    }
+    .lic-card-meta {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 3px;
+      line-height: 1.45;
+    }
+    .lic-action-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .prof-actions-bar {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+    .prof-actions-bar-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 640px) {
+      .topbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .topbar-title { font-size: 14px; }
+      .topbar-sub { font-size: 11px; }
+      .topbar .btn-row {
+        flex-wrap: nowrap;
+        gap: 5px;
+        align-items: center;
+      }
+      .topbar .btn.small {
+        padding: 6px 9px;
+        font-size: 11.5px;
+      }
+      .topbar-bell {
+        padding: 5px 8px !important;
+      }
+      .kpi-grid .kpi-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
   </style>
 </head>
 <body>
@@ -731,12 +877,13 @@
 
   <!-- MAIN ADMIN APP -->
   <div id="appShell" class="hidden">
+    <div class="sticky-chrome">
     <header class="topbar">
       <div class="topbar-left">
         <div class="topbar-logo">VU</div>
         <div>
           <div class="topbar-title">VU Admin Panel</div>
-          <div class="topbar-sub">For DoP RD Assistant · v1.6.1</div>
+          <div class="topbar-sub">For DoP RD Assistant · v1.6.2</div>
           <button type="button" id="openAdminProfileBtn" class="admin-profile-btn" title="Open Profile &amp; Admin Management">
             <span id="adminRoleBadge" class="role-tag owner">Owner</span>
             <span id="adminDisplayNameTop">Admin</span>
@@ -745,7 +892,7 @@
         </div>
       </div>
       <div class="btn-row">
-        <button id="topNotifBellBtn" type="button" class="notif-bell-btn topbar-bell" title="Actionable Notices & Alerts">🔔 <span id="topNotifCount" class="notif-badge hidden">0</span></button>
+        <button id="topNotifBellBtn" type="button" class="notif-bell-btn topbar-bell" title="Actionable Notices & Alerts"><svg class="lucide-ic" style="width:15px;height:15px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg><span id="topNotifCount" class="notif-badge hidden">0</span></button>
         <button id="refreshAllBtn" class="btn small" style="background:#1e293b;color:#fff;border-color:#334155;">↻ Refresh</button>
         <button id="logoutBtn" class="btn small" style="background:#334155;color:#fff;border-color:#475569;">Logout</button>
       </div>
@@ -761,6 +908,7 @@
       <button class="tab-btn" data-tab="selectors">Selectors &amp; Config</button>
       <button class="tab-btn hidden" id="tabBtnActivityLog" data-tab="activitylog">Activity Log</button>
     </nav>
+    </div>
 
     <main class="container">
 
@@ -827,12 +975,11 @@
             <div class="subtitle">Control Single-ID vs Multi-ID, device slots, and expiry dates</div>
           </div>
           <div class="btn-row">
-            <button id="syncAuthIndexesBtn" type="button" class="btn small" title="Rebuild email &amp; mobile login lookup indexes for all licenses">🔄 Sync Login Indexes</button>
+            <button id="syncAuthIndexesBtn" type="button" class="btn small" title="Rebuild email &amp; mobile login lookup indexes for all licenses"><svg class="lucide-ic" style="width:13px;height:13px;vertical-align:-2px;margin-right:4px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>Sync Login Indexes</button>
             <button id="openNewLicModalBtn" class="btn primary small">+ Issue New License</button>
           </div>
         </div>
         <div class="filter-row">
-          <button id="licNotifBellBtn" type="button" class="notif-bell-btn" title="Open All Notices & Quick Actions">🔔 <span id="licNotifCount" class="notif-badge hidden">0</span></button>
           <input type="text" id="licSearch" placeholder="Search by Name, Key, Email, Mobile, DOP ID, or Notes..." style="flex:2;min-width:200px;">
           <select id="licStatusFilter" style="flex:1;min-width:140px;">
             <option value="ALL">All Statuses</option>
@@ -1722,7 +1869,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           ts: now,
           type: String(eventType || 'ADMIN_ACTION').slice(0, 32),
           platform: 'ADMIN',
-          appVer: 'v1.6.1',
+          appVer: 'v1.6.2',
           summary: String(summary || '').slice(0, 180),
           pinned: true
         });
@@ -2104,6 +2251,27 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       return Array.isArray(currentAdminProfile && currentAdminProfile.permissions)
         && currentAdminProfile.permissions.includes('resetPin');
     }
+    function adminSvg(name, size) {
+      const s = size || 14;
+      const paths = {
+        bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+        key: '<path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/>',
+        user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        phone: '<rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/>',
+        monitor: '<rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/>',
+        eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/>',
+        trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+        check: '<path d="M20 6 9 17l-5-5"/>',
+        x: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+        alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+        refresh: '<path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>',
+        copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'
+      };
+      return `<svg class="lucide-ic" style="width:${s}px;height:${s}px;vertical-align:-2px;margin-right:3px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
+    }
+
     function getAgentLabel(licKey) {
       const found = licenses.find(l => l.id === licKey);
       return found ? (found.agentLabel || found.agentName || licKey) : licKey;
@@ -2113,6 +2281,51 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       const stf = $('licStatusFilter').value;
       const isOwnerNow = isCurrentUserOwner();
       const hasResetPinPerm = canCurrentUserResetPin();
+
+      // Index pending UPI & open diagnostics by licenseKey for card action state & auto-pinning
+      const pendingUpiByLic = {};
+      (payments || []).forEach(p => {
+        if ((p.status || 'PENDING') === 'PENDING' && p.licenseKey) {
+          const k = String(p.licenseKey).trim().toUpperCase();
+          if (!pendingUpiByLic[k]) pendingUpiByLic[k] = [];
+          pendingUpiByLic[k].push(p);
+        }
+      });
+      const openDiagByLic = {};
+      (diagnostics || []).forEach(d => {
+        if ((d.status || 'OPEN') === 'OPEN' && d.licenseKey) {
+          const k = String(d.licenseKey).trim().toUpperCase();
+          if (!openDiagByLic[k]) openDiagByLic[k] = [];
+          openDiagByLic[k].push(d);
+        }
+      });
+
+      const getActionMeta = (l) => {
+        const k = String(l.id || '').trim().toUpperCase();
+        const hasPinReq = Number(l.pinResetRequestedAt || 0) > 0;
+        const hasWipeReq = !!(l.wipeRequest && l.wipeRequest.status === 'PENDING');
+        const upiList = pendingUpiByLic[k] || [];
+        const diagList = openDiagByLic[k] || [];
+        const hasUpi = upiList.length > 0;
+        const hasDiag = diagList.length > 0;
+        let priority = 0;
+        let cardCls = '';
+        let actionTs = 0;
+        if (hasWipeReq || hasDiag) {
+          priority = 3;
+          cardCls = 'action-danger';
+          actionTs = Math.max(Number(l.wipeRequest?.requestedAt || 0), Number(diagList[0]?.createdAt || 0));
+        } else if (hasPinReq) {
+          priority = 2;
+          cardCls = 'action-pin';
+          actionTs = Number(l.pinResetRequestedAt || 0);
+        } else if (hasUpi) {
+          priority = 1;
+          cardCls = 'action-upi';
+          actionTs = Number(upiList[0]?.submittedAt || 0);
+        }
+        return { hasPinReq, hasWipeReq, hasUpi, hasDiag, upiList, diagList, priority, cardCls, actionTs };
+      };
 
       const list = licenses.filter(l => {
         const dLeft = daysUntil(l.expiresAt);
@@ -2132,8 +2345,10 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
           || (l.primaryDopId || '').toLowerCase().includes(q)
           || (l.notes || '').toLowerCase().includes(q);
       }).sort((a, b) => {
-        const pinDiff = (Number(b.pinResetRequestedAt || 0) > 0 ? 1 : 0) - (Number(a.pinResetRequestedAt || 0) > 0 ? 1 : 0);
-        if (pinDiff !== 0) return pinDiff;
+        const ma = getActionMeta(a);
+        const mb = getActionMeta(b);
+        if (mb.priority !== ma.priority) return mb.priority - ma.priority;
+        if (mb.priority > 0 && mb.actionTs !== ma.actionTs) return mb.actionTs - ma.actionTs;
         return (b.createdAt || 0) - (a.createdAt || 0);
       });
 
@@ -2148,80 +2363,90 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         const isSusp = l.status === 'SUSPENDED';
         const isExp = !isSusp && dLeft < 0;
         const isTrial = String(l.plan || '').toUpperCase() === 'TRIAL';
-        const hasPinReq = Number(l.pinResetRequestedAt || 0) > 0;
+        const meta = getActionMeta(l);
+        const { hasPinReq, hasWipeReq, hasUpi, hasDiag, upiList, diagList, cardCls } = meta;
         const pinApproved = !!l.pinResetApproved;
-        const hasWipeReq = !!(l.wipeRequest && l.wipeRequest.status === 'PENDING');
-        const wipeEnabled = isOwnerNow || hasWipeReq;
-        const wipeTitle = hasWipeReq
-          ? `User requested ${l.wipeRequest.scope === 'AGENT_ID' ? 'Agent ID ' + (l.wipeRequest.targetAgentId || '') : 'Full License'} wipe — click to execute`
-          : (isOwnerNow ? 'Owner override: wipe full license or specific Agent ID anytime' : 'Disabled until user submits a formal wipe request from Settings');
         const pillCls = isSusp || isExp ? 'pill-bad' : (isTrial ? 'pill-blue' : (dLeft <= 7 ? 'pill-warn' : 'pill-ok'));
         const stLabel = isSusp ? 'SUSPENDED' : (isExp ? 'EXPIRED' : (isTrial ? `TRIAL · ${dLeft}d left` : `${l.status} · ${dLeft}d left`));
         const idsBound = Array.isArray(l.allowedAgentIdHashes) ? l.allowedAgentIdHashes.length : 0;
         const dev = l.boundDevices || {};
         const displayName = l.agentLabel || l.agentName || 'Unnamed Agent';
         const resetPinEnabled = isOwnerNow || (hasResetPinPerm && hasPinReq);
-        const resetPinTitle = hasPinReq
-          ? (resetPinEnabled ? 'Approve user Forgot PIN request' : 'Requires Approve PIN Resets permission')
-          : (isOwnerNow ? 'Owner emergency PIN reset (no user request pending)' : 'Disabled until user taps Forgot PIN');
+        const wipeEnabled = isOwnerNow || hasWipeReq;
 
-        const contactBits = [];
-        const allIds = Array.isArray(l.allowedAgentIds) && l.allowedAgentIds.length > 0
-          ? l.allowedAgentIds
-          : (l.primaryDopId ? [l.primaryDopId] : []);
-        if (allIds.length > 0) {
-          contactBits.push(`Locked IDs (${allIds.length}/${l.maxAgentIds || 1}): ` + allIds.map(id => `<code style="background:#eff6ff;color:#1d4ed8;padding:1px 5px;border-radius:4px;font-weight:700;">${esc(id)}</code>`).join(' '));
+        // Contextual pending-action banner (Approve / Decline right on card)
+        const actionBanners = [];
+        if (hasPinReq) {
+          actionBanners.push(`
+            <div class="lic-action-banner">
+              <span style="color:#92400e;">${adminSvg('key', 13)}PIN Reset Requested</span>
+              <div class="btn-row" style="gap:6px;">
+                <button class="btn small teal" data-reset-pin="${esc(l.id)}" ${resetPinEnabled ? '' : 'disabled style="opacity:0.45;"'}>${adminSvg('check', 12)}Approve</button>
+                <button class="btn small danger" data-decline-pin="${esc(l.id)}" ${resetPinEnabled ? '' : 'disabled style="opacity:0.45;"'}>${adminSvg('x', 12)}Decline</button>
+              </div>
+            </div>
+          `);
         }
-        const licMonthVol = Number(l.monthPaidVolumeInr || 0);
-        const licMonthComm = Number(l.monthTentativeCommissionInr || 0);
-        const licTodayComm = Number(l.todayTentativeCommissionInr || 0);
-        if (licMonthVol > 0 || licMonthComm > 0 || licTodayComm > 0) {
-          contactBits.push(`Month Paid: <strong>${formatINR(licMonthVol)}</strong> (Comm: <strong>${formatINR(licMonthComm)}</strong>) · Today (Not Paid): <span style="opacity:0.7;">${formatINR(licTodayComm)}</span>`);
+        if (hasWipeReq) {
+          const scopeLbl = l.wipeRequest.scope === 'AGENT_ID' ? (l.wipeRequest.targetAgentId || 'ID') : 'FULL';
+          actionBanners.push(`
+            <div class="lic-action-banner">
+              <span style="color:#991b1b;">${adminSvg('eraser', 13)}Data Wipe Requested (${esc(scopeLbl)})</span>
+              <div class="btn-row" style="gap:6px;">
+                <button class="btn small danger" data-open-wipe="${esc(l.id)}" ${wipeEnabled ? '' : 'disabled style="opacity:0.45;"'}>Review Wipe</button>
+                <button class="btn small" data-decline-wipe="${esc(l.id)}">${adminSvg('x', 12)}Decline</button>
+              </div>
+            </div>
+          `);
         }
-        if (l.agentMobile) contactBits.push(`Mob: ${esc(l.agentMobile)}`);
-        if (l.agentWhatsapp && l.agentWhatsapp !== l.agentMobile) contactBits.push(`WA: ${esc(l.agentWhatsapp)}`);
-        if (l.agentEmail) contactBits.push(esc(l.agentEmail));
-        if (l.authProvider) contactBits.push(`via ${esc(l.authProvider)}`);
+        if (hasUpi) {
+          const req = upiList[0];
+          actionBanners.push(`
+            <div class="lic-action-banner">
+              <span style="color:#0f766e;">UPI Pending · ${formatINR(req.amountInr)} (${esc(req.planRequested || 'MONTHLY')})</span>
+              <div class="btn-row" style="gap:6px;">
+                <button class="btn small teal" data-card-approve-upi="${esc(req.id)}">${adminSvg('check', 12)}Approve</button>
+                <button class="btn small danger" data-card-reject-upi="${esc(req.id)}">${adminSvg('x', 12)}Decline</button>
+              </div>
+            </div>
+          `);
+        }
+        if (hasDiag) {
+          actionBanners.push(`
+            <div class="lic-action-banner">
+              <span style="color:#991b1b;">${adminSvg('alert', 13)}${diagList.length} Open Diagnostic Alert(s)</span>
+              <div class="btn-row" style="gap:6px;">
+                <button class="btn small" data-jump-diag="${esc(l.id)}">Inspect →</button>
+              </div>
+            </div>
+          `);
+        }
+
+        const devStr = `${adminSvg('phone', 12)}${dev.androidHash ? '✓' : '—'} · ${adminSvg('monitor', 12)}${dev.pcHash ? '✓' : '—'}`;
 
         return `
-          <div class="entity-card" ${hasPinReq ? 'style="border-left:4px solid #f59e0b;"' : ''}>
+          <div class="entity-card lic-card-concise ${cardCls}">
             <div class="entity-top">
               <div>
-                <span class="key-chip" data-copy-key="${esc(l.id)}" title="Tap to copy">${esc(l.id)} ❐</span>
-                <span class="pill ${pillCls}" style="margin-left:6px;">${esc(stLabel)}</span>
-                <span class="pill ${l.idPolicy === 'MULTI' ? 'pill-blue' : 'pill-slate'}" style="margin-left:4px;">
-                  ${l.idPolicy === 'MULTI' ? `Multi-ID (max ${l.maxAgentIds || 3})` : 'Single-ID'}
-                </span>
-                ${l.allowOtherAgentXls ? '<span class="pill pill-ok" style="margin-left:4px;" title="Allowed to manually import &amp; parse other agents\' XLS files">Other-ID XLS ✓</span>' : ''}
-                ${l.consentStatus === 'GIVEN'
-                  ? `<span class="pill pill-ok" style="margin-left:4px;" title="DPDP Consent ${esc(l.consentVersion || 'DPDP-v1.0')} recorded">🛡 ${esc(l.consentVersion || 'DPDP')} ✓</span>`
-                  : (l.consentStatus === 'WITHDRAWN'
-                    ? '<span class="pill pill-bad" style="margin-left:4px;" title="User withdrew DPDP consent">🚫 Consent Withdrawn</span>'
-                    : '<span class="pill pill-warn" style="margin-left:4px;" title="DPDP consent pending">⚠ Consent Pending</span>')}
-                ${hasPinReq ? '<span class="pill pill-warn" style="margin-left:4px;">🔑 PIN Reset Requested</span>' : ''}
-                ${hasWipeReq ? `<span class="pill pill-bad" style="margin-left:4px;">🧹 Wipe Requested (${esc(l.wipeRequest.scope === 'AGENT_ID' ? (l.wipeRequest.targetAgentId || 'ID') : 'FULL')})</span>` : ''}
-                ${!hasPinReq && pinApproved ? '<span class="pill pill-ok" style="margin-left:4px;">✓ PIN Reset Approved</span>' : ''}
-                <div style="font-weight:700;font-size:14.5px;margin-top:6px;">${esc(displayName)}</div>
-                <div class="meta-line">
-                  Plan: <strong>${esc(l.plan || 'MONTHLY')}</strong> · Expires: <strong>${esc(l.expiresAt || '—')}</strong> ·
-                  Agent IDs Bound: <strong>${idsBound}/${l.maxAgentIds || 1}</strong> ·
-                  Devices: ${dev.androidHash ? '📱✓' : '📱—'} ${dev.pcHash ? '💻✓' : '💻—'}
-                  ${l.appVersion ? ` · v${esc(l.appVersion)}` : ''}
-                  ${contactBits.length ? `<br>${contactBits.join(' · ')}` : ''}
-                  ${l.notes ? `<br>Note: ${esc(l.notes)}` : ''}
+                <div class="lic-card-head-row">
+                  <span class="key-chip" data-copy-key="${esc(l.id)}" title="Tap to copy">${esc(l.id)} ${adminSvg('copy', 12)}</span>
+                  <span class="pill ${pillCls}">${esc(stLabel)}</span>
+                  ${!hasPinReq && pinApproved ? '<span class="pill pill-ok">PIN Reset Ready</span>' : ''}
+                </div>
+                <div class="lic-card-name-row">
+                  <div class="lic-card-name">${esc(displayName)}</div>
+                  <span style="font-size:11.5px;color:#64748b;font-weight:600;">${esc(l.plan || 'MONTHLY')}${l.appVersion ? ` · v${esc(l.appVersion)}` : ''}</span>
+                </div>
+                <div class="lic-card-meta">
+                  Expires <strong>${esc(l.expiresAt || '—')}</strong> · IDs <strong>${idsBound}/${l.maxAgentIds || 1}</strong> · ${devStr}
                 </div>
               </div>
+              ${actionBanners.join('')}
               <div class="btn-row">
-                <button class="btn small" data-ext-days="30" data-lic="${esc(l.id)}">+30d</button>
-                <button class="btn small" data-ext-days="90" data-lic="${esc(l.id)}">+90d</button>
-                <button class="btn small" data-toggle-policy="${esc(l.id)}">${l.idPolicy === 'MULTI' ? 'Set Single-ID' : 'Set Multi-ID'}</button>
-                <button class="btn small" data-reset-dev="${esc(l.id)}">Reset Devices</button>
-                <button class="btn small ${hasPinReq && resetPinEnabled ? 'teal' : ''}" data-reset-pin="${esc(l.id)}" title="${esc(resetPinTitle)}" ${resetPinEnabled ? '' : 'disabled style="opacity:0.42;cursor:not-allowed;"'}>Reset PIN</button>
-                <button class="btn small ${hasWipeReq ? 'danger' : ''}" data-open-wipe="${esc(l.id)}" title="${esc(wipeTitle)}" ${wipeEnabled ? '' : 'disabled style="opacity:0.38;cursor:not-allowed;"'}>🧹 Wipe Data</button>
-                <button class="btn small teal" data-profile-lic="${esc(l.id)}">👤 Profile</button>
+                <button class="btn small teal" data-profile-lic="${esc(l.id)}">${adminSvg('user', 13)}Profile</button>
                 <button class="btn small" data-edit-lic="${esc(l.id)}">Edit</button>
-                <button class="btn small ${isSusp ? 'teal' : 'danger'}" data-toggle-susp="${esc(l.id)}">${isSusp ? 'Activate' : 'Suspend'}</button>
-                ${isSusp && isOwnerNow ? `<button class="btn small danger" data-del-lic="${esc(l.id)}" title="Permanently delete this suspended license">🗑 Delete</button>` : ''}
+                <button class="btn small" data-ext-days="30" data-lic="${esc(l.id)}">+30d</button>
+                ${isSusp ? `<button class="btn small teal" data-toggle-susp="${esc(l.id)}">Activate</button>` : ''}
               </div>
             </div>
           </div>
@@ -2433,7 +2658,80 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
       });
     }
 
+    async function handleLicenseCardClick(e, fromProfileModal) {
+      const declinePinBtn = e.target.closest('[data-decline-pin]');
+      if (declinePinBtn) {
+        if (declinePinBtn.disabled) return;
+        const key = declinePinBtn.dataset.declinePin;
+        if (!confirm(`Decline & clear the PIN reset request for ${key}? Their current PIN will remain unchanged.`)) return;
+        await updateDoc(doc(db, 'licenses', key), {
+          pinResetRequestedAt: 0,
+          updatedAt: Date.now()
+        });
+        await logAdminActivity('PIN_RESET_DECLINED', key, 'Declined user Forgot PIN request');
+        showToast(`PIN reset request declined for ${key}`);
+        await loadAllData();
+        if (fromProfileModal) {
+          const updated = licenses.find(x => x.id === key);
+          if (updated) openLicenseProfileModal(updated, usageRows);
+        }
+        return true;
+      }
+      const declineWipeBtn = e.target.closest('[data-decline-wipe]');
+      if (declineWipeBtn) {
+        const key = declineWipeBtn.dataset.declineWipe;
+        const lic = licenses.find(l => l.id === key);
+        if (!confirm(`Decline & dismiss the Data Wipe request for ${key}?`)) return;
+        await updateDoc(doc(db, 'licenses', key), {
+          wipeRequest: Object.assign({}, (lic && lic.wipeRequest) || {}, { status: 'DECLINED', declinedAt: Date.now() }),
+          updatedAt: Date.now()
+        });
+        await logAdminActivity('WIPE_DECLINED', key, 'Declined user Data Wipe request');
+        showToast(`Wipe request declined for ${key}`);
+        await loadAllData();
+        if (fromProfileModal) {
+          const updated = licenses.find(x => x.id === key);
+          if (updated) openLicenseProfileModal(updated, usageRows);
+        }
+        return true;
+      }
+      const cardAppUpi = e.target.closest('[data-card-approve-upi]');
+      if (cardAppUpi) {
+        const ref = cardAppUpi.dataset.cardApproveUpi;
+        const req = payments.find(p => p.id === ref);
+        if (!req) return true;
+        const lic = licenses.find(l => l.id === req.licenseKey);
+        const days = planDays(req.planRequested);
+        const base = (lic && daysUntil(lic.expiresAt) > 0) ? lic.expiresAt : todayStr();
+        const nextExp = addDaysStr(base, days);
+        await updateDoc(doc(db, 'licenses', req.licenseKey), {
+          status: 'ACTIVE', plan: req.planRequested || 'MONTHLY', expiresAt: nextExp, updatedAt: Date.now()
+        });
+        await updateDoc(doc(db, 'paymentRequests', req.id), { status: 'APPROVED', approvedAt: Date.now() });
+        await logAdminActivity('PLAN_RENEWED', req.licenseKey, `Approved UPI & extended to ${nextExp}`);
+        showToast(`Approved UPI & extended ${req.licenseKey} to ${nextExp}`);
+        await loadAllData();
+        return true;
+      }
+      const cardRejUpi = e.target.closest('[data-card-reject-upi]');
+      if (cardRejUpi) {
+        const ref = cardRejUpi.dataset.cardRejectUpi;
+        if (!confirm('Decline this UPI renewal request?')) return true;
+        await updateDoc(doc(db, 'paymentRequests', ref), { status: 'REJECTED', rejectedAt: Date.now() });
+        showToast('UPI request declined');
+        await loadAllData();
+        return true;
+      }
+      const jumpDiag = e.target.closest('[data-jump-diag]');
+      if (jumpDiag) {
+        switchTab('diagnostics');
+        return true;
+      }
+      return false;
+    }
+
     $('licensesList').addEventListener('click', async (e) => {
+      if (await handleLicenseCardClick(e, false)) return;
       const copyEl = e.target.closest('[data-copy-key]');
       if (copyEl) {
         navigator.clipboard?.writeText(copyEl.dataset.copyKey);
@@ -2962,15 +3260,23 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         if (it.type === 'UPI') {
           quickBtns = `
             <button type="button" class="btn small teal" data-n-act="approve-upi" data-ref="${esc(it.refId)}">✓ Approve &amp; Extend</button>
-            <button type="button" class="btn small danger" data-n-act="reject-upi" data-ref="${esc(it.refId)}">Reject</button>
+            <button type="button" class="btn small danger" data-n-act="reject-upi" data-ref="${esc(it.refId)}">Decline</button>
+            <button type="button" class="btn small" data-n-act="delete-upi" data-ref="${esc(it.refId)}">Delete</button>
+          `;
+        } else if (it.type === 'WIPE') {
+          quickBtns = `
+            <button type="button" class="btn small danger" data-n-act="open-wipe" data-ref="${esc(it.refId)}">Review Wipe</button>
+            <button type="button" class="btn small" data-n-act="decline-wipe" data-ref="${esc(it.refId)}">Decline</button>
           `;
         } else if (it.type === 'PIN') {
           quickBtns = `
             <button type="button" class="btn small teal" data-n-act="approve-pin" data-ref="${esc(it.refId)}" ${canPin ? '' : 'disabled style="opacity:0.45;"'}>✓ Approve PIN Reset</button>
+            <button type="button" class="btn small danger" data-n-act="decline-pin" data-ref="${esc(it.refId)}" ${canPin ? '' : 'disabled style="opacity:0.45;"'}>Decline</button>
           `;
         } else if (it.type === 'DIAG') {
           quickBtns = `
             <button type="button" class="btn small teal" data-n-act="resolve-diag" data-ref="${esc(it.refId)}">✓ Mark Resolved</button>
+            <button type="button" class="btn small danger" data-n-act="delete-diag" data-ref="${esc(it.refId)}">Delete</button>
           `;
         } else if (it.type === 'EXP') {
           quickBtns = `
@@ -3045,12 +3351,56 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
             await loadAllData();
             return;
           }
+          if (act === 'delete-upi') {
+            if (!confirm('Permanently delete this UPI request?')) return;
+            await deleteDoc(doc(db, 'paymentRequests', ref));
+            showToast('UPI request deleted');
+            await loadAllData();
+            return;
+          }
+          if (act === 'open-wipe') {
+            const lic = licenses.find(l => l.id === ref);
+            $('notifModal').classList.add('hidden');
+            if (lic) openWipeDataModal(lic);
+            return;
+          }
+          if (act === 'decline-wipe') {
+            const lic = licenses.find(l => l.id === ref);
+            if (!confirm(`Decline & dismiss Data Wipe request for ${ref}?`)) return;
+            await updateDoc(doc(db, 'licenses', ref), {
+              wipeRequest: Object.assign({}, (lic && lic.wipeRequest) || {}, { status: 'DECLINED', declinedAt: Date.now() }),
+              updatedAt: Date.now()
+            });
+            await logAdminActivity('WIPE_DECLINED', ref, 'Declined user Data Wipe request');
+            showToast(`Wipe request declined for ${ref}`);
+            await loadAllData();
+            return;
+          }
           if (act === 'approve-pin') {
             if (actBtn.disabled) return;
             await updateDoc(doc(db, 'licenses', ref), {
               pinHash: '', pinSalt: '', pinResetApproved: true, pinResetRequestedAt: 0, updatedAt: Date.now()
             });
+            await logAdminActivity('PIN_RESET', ref, 'Approved user Forgot PIN request');
             showToast(`PIN reset approved for ${ref}`);
+            await loadAllData();
+            return;
+          }
+          if (act === 'decline-pin') {
+            if (actBtn.disabled) return;
+            if (!confirm(`Decline & clear PIN reset request for ${ref}?`)) return;
+            await updateDoc(doc(db, 'licenses', ref), {
+              pinResetRequestedAt: 0, updatedAt: Date.now()
+            });
+            await logAdminActivity('PIN_RESET_DECLINED', ref, 'Declined user Forgot PIN request');
+            showToast(`PIN reset request declined for ${ref}`);
+            await loadAllData();
+            return;
+          }
+          if (act === 'delete-diag') {
+            if (!confirm('Permanently delete this diagnostic alert?')) return;
+            await deleteDoc(doc(db, 'diagnostics', ref));
+            showToast('Diagnostic alert deleted');
             await loadAllData();
             return;
           }
@@ -3685,9 +4035,9 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
     }
   </script>
 
-  <!-- v1.6.1: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
+  <!-- v1.6.2: Dedicated License Profile, DPDP Consent Proof, 60d/6m Trend Graphs & Major Activity History -->
   <div id="licProfileModal" class="modal-backdrop hidden" style="z-index:260;">
-    <div class="modal-card" style="max-width:780px;width:96%;max-height:92vh;">
+    <div class="modal-card" style="max-width:780px;width:96%;">
       <div class="modal-head">
         <div>
           <h3 id="licProfTitle" style="margin:0;font-size:17px;">License Profile</h3>
@@ -3927,7 +4277,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         if (!modal || !lic) return;
         const reconciled = buildReconciledStats(lic, allUsageRows);
         const escFn = typeof esc === 'function' ? esc : (s => String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])));
-        document.getElementById('licProfTitle').textContent = `👤 ${lic.agentLabel || lic.agentName || lic.id} · ${lic.id}`;
+        document.getElementById('licProfTitle').textContent = `${lic.agentLabel || lic.agentName || lic.id} · ${lic.id}`;
         document.getElementById('licProfSub').textContent = `Plan: ${lic.plan || 'MONTHLY'} · Status: ${lic.status || 'ACTIVE'} · Expires: ${lic.expiresAt || '—'} · App v${lic.appVersion || '—'}`;
 
         const dev = lic.boundDevices || {};
@@ -3967,14 +4317,44 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
                 </div>`;
             }).join('');
 
+        const isOwnerNowP = typeof isCurrentUserOwner === 'function' ? isCurrentUserOwner() : false;
+        const hasResetPinPermP = typeof canCurrentUserResetPin === 'function' ? canCurrentUserResetPin() : false;
+        const hasPinReqP = Number(lic.pinResetRequestedAt || 0) > 0;
+        const hasWipeReqP = !!(lic.wipeRequest && lic.wipeRequest.status === 'PENDING');
+        const isSuspP = lic.status === 'SUSPENDED';
+        const resetPinEnabledP = isOwnerNowP || (hasResetPinPermP && hasPinReqP);
+        const wipeEnabledP = isOwnerNowP || hasWipeReqP;
+        const licMonthVolP = Number(lic.monthPaidVolumeInr || 0);
+        const licMonthCommP = Number(lic.monthTentativeCommissionInr || 0);
+        const licTodayCommP = Number(lic.todayTentativeCommissionInr || 0);
+
         document.getElementById('licProfBody').innerHTML = `
+          <div class="prof-actions-bar">
+            <div class="prof-actions-bar-title">Quick License Actions</div>
+            <div class="btn-row">
+              <button class="btn small" data-ext-days="30" data-lic="${escFn(lic.id)}">+30d</button>
+              <button class="btn small" data-ext-days="90" data-lic="${escFn(lic.id)}">+90d</button>
+              <button class="btn small" data-toggle-policy="${escFn(lic.id)}">${lic.idPolicy === 'MULTI' ? 'Set Single-ID' : 'Set Multi-ID'}</button>
+              <button class="btn small" data-reset-dev="${escFn(lic.id)}">Reset Devices</button>
+              <button class="btn small ${hasPinReqP && resetPinEnabledP ? 'teal' : ''}" data-reset-pin="${escFn(lic.id)}" ${resetPinEnabledP ? '' : 'disabled style="opacity:0.42;cursor:not-allowed;"'}>${hasPinReqP ? 'Approve PIN Reset' : 'Reset PIN'}</button>
+              ${hasPinReqP && resetPinEnabledP ? `<button class="btn small danger" data-decline-pin="${escFn(lic.id)}">Decline PIN Req</button>` : ''}
+              <button class="btn small ${hasWipeReqP ? 'danger' : ''}" data-open-wipe="${escFn(lic.id)}" ${wipeEnabledP ? '' : 'disabled style="opacity:0.38;cursor:not-allowed;"'}>Wipe Data</button>
+              ${hasWipeReqP ? `<button class="btn small" data-decline-wipe="${escFn(lic.id)}">Decline Wipe</button>` : ''}
+              <button class="btn small" data-edit-lic="${escFn(lic.id)}">Edit</button>
+              <button class="btn small ${isSuspP ? 'teal' : 'danger'}" data-toggle-susp="${escFn(lic.id)}">${isSuspP ? 'Activate' : 'Suspend'}</button>
+              ${isSuspP && isOwnerNowP ? `<button class="btn small danger" data-del-lic="${escFn(lic.id)}">Delete</button>` : ''}
+            </div>
+          </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:12px;">
             <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-size:12px;">
               <div style="font-weight:700;color:#475569;margin-bottom:4px;">Contact &amp; DOP IDs</div>
               <div>Mob: <strong>${escFn(lic.agentMobile || '—')}</strong></div>
               <div>Email: <strong>${escFn(lic.agentEmail || '—')}</strong></div>
               <div>Bound IDs: <strong>${escFn(boundIds)}</strong></div>
-              <div>Devices: ${dev.pcHash ? '💻 PC Paired' : '💻 None'} · ${dev.androidHash ? '📱 Android Paired' : '📱 None'}</div>
+              <div>Devices: ${dev.pcHash ? 'PC Paired ✓' : 'PC None'} · ${dev.androidHash ? 'Android Paired ✓' : 'Android None'}</div>
+              <div>Policy: <strong>${lic.idPolicy === 'MULTI' ? `Multi-ID (max ${lic.maxAgentIds || 3})` : 'Single-ID'}</strong>${lic.allowOtherAgentXls ? ' · Other-ID XLS ✓' : ''}</div>
+              ${(licMonthVolP > 0 || licMonthCommP > 0) ? `<div>Month Paid: <strong>₹${licMonthVolP.toLocaleString('en-IN')}</strong> (Comm: <strong>₹${licMonthCommP.toLocaleString('en-IN')}</strong> · Unpaid: ₹${licTodayCommP.toLocaleString('en-IN')})</div>` : ''}
+              ${lic.notes ? `<div>Note: <strong>${escFn(lic.notes)}</strong></div>` : ''}
             </div>
             <div style="background:${consentBg};border:1px solid ${consentColor}33;border-radius:10px;padding:10px 12px;font-size:12px;color:${consentColor};">
               <div style="font-weight:700;margin-bottom:4px;">🛡️ DPDP Verifiable Consent</div>
@@ -4002,6 +4382,27 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         modal.classList.remove('hidden');
       };
 
+      const profBodyEl = document.getElementById('licProfBody');
+      if (profBodyEl && !profBodyEl.dataset.wiredActions) {
+        profBodyEl.dataset.wiredActions = '1';
+        profBodyEl.addEventListener('click', (e) => {
+          const btn = e.target.closest('button');
+          if (!btn || btn.disabled) return;
+          const modal = document.getElementById('licProfileModal');
+          if (btn.hasAttribute('data-edit-lic') || btn.hasAttribute('data-open-wipe') || btn.hasAttribute('data-del-lic')) {
+            if (modal) modal.classList.add('hidden');
+          }
+          // Delegate to the main licensesList handler by dispatching a synthetic click on a temporary proxy or directly triggering
+          const host = document.getElementById('licensesList');
+          if (host) {
+            const clone = btn.cloneNode(true);
+            clone.style.display = 'none';
+            host.appendChild(clone);
+            clone.click();
+            setTimeout(() => clone.remove(), 50);
+          }
+        });
+      }
       const closeBtn = document.getElementById('closeLicProfileBtn');
       if (closeBtn) {
         closeBtn.addEventListener('click', () => {
@@ -4009,7 +4410,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         });
       }
 
-      // v1.6.1: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
+      // v1.6.2: Normalize all Admin modals into pinned .modal-head + .modal-scroll-body
       document.querySelectorAll('.modal-backdrop .modal-card').forEach(card => {
         if (card.querySelector(':scope > .modal-scroll-body')) return;
         const head = card.querySelector(':scope > .modal-head');
@@ -4025,7 +4426,7 @@ DOP.MI..." style="width:100%;font-family:ui-monospace,monospace;font-size:12.5px
         card.appendChild(bodyWrap);
       });
 
-      // v1.6.1: Global ESC key closes any open Admin Panel modal
+      // v1.6.2: Global ESC key closes any open Admin Panel modal
       document.addEventListener('keydown', (e) => {
         if (e.key !== 'Escape') return;
         const openModals = Array.from(document.querySelectorAll('.modal-backdrop:not(.hidden)'));
